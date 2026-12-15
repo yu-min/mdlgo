@@ -1,11 +1,9 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
 )
@@ -48,6 +46,7 @@ func TestCustomAliasesScoped(t *testing.T) {
 		t.Fatal(got, e)
 	}
 }
+
 func TestAliasRejectUnsafe(t *testing.T) {
 	for _, a := range []map[string]string{{"flash": "glm-5.4"}, {"daily": "kimi-k3"}, {"daily": "doubao-embedding-vision"}, {"daily": "doubao-seed-2.0-mini[1m]"}, {"daily": "other", "other": "glm-5.4"}, {"bad;echo": "glm-5.4"}, {"daily": "bad\nkey"}, {"glm-5.4": "deepseek-v4-pro"}, {"daily": "daily"}} {
 		p, _ := preset("ark-coding")
@@ -67,27 +66,26 @@ func TestAliasRejectUnsafe(t *testing.T) {
 		}
 	}
 }
-func TestCompletionScope(t *testing.T) {
+
+func TestScopedAliases(t *testing.T) {
 	p, _ := preset("ark-coding")
-	p.Aliases = map[string]string{"daily": "glm-5.4[1m]"}
-	q, _ := preset("ark-agent")
-	profiles := map[string]Profile{"ark": p, "ark-agent": q}
-	cases := []struct{ w, want []string }{{[]string{"ar"}, []string{"ark", "ark-agent"}}, {[]string{"ark", "da"}, []string{"daily"}}, {[]string{"ark-agent", "da"}, []string{}}, {[]string{"run", "ark", "fl"}, []string{"flash"}}, {[]string{"alias", "remove", "ark", ""}, []string{"daily"}}, {[]string{"ark", "--", "x"}, nil}, {[]string{"models", "so"}, []string{"sources"}}}
-	for _, c := range cases {
-		if got := completeWords(c.w, profiles); !reflect.DeepEqual(got, c.want) {
-			t.Fatal(c.w, got, c.want)
+	for _, a := range arkAliases {
+		if got := modelAlias(p, a.Name); got != a.Model {
+			t.Fatal(a.Name, got)
+		}
+		q := p
+		q.Model = a.Model
+		if err := configureCatalog(&q); err != nil {
+			t.Fatal(a, err)
+		}
+		if strings.HasSuffix(a.Model, "[1m]") && q.Compact != 1000000 {
+			t.Fatal(a, q.Compact)
 		}
 	}
-}
-func TestWizard(t *testing.T) {
-	var b bytes.Buffer
-	args, e := wizardArgs(bufio.NewReader(strings.NewReader("2\nmyglm\n\n2\n")), &b)
-	if e != nil || !reflect.DeepEqual(args, []string{"glm-cn", "--id", "myglm", "--model", "glm-5.4[1m]", "--ephemeral"}) {
-		t.Fatal(args, e, b.String())
-	}
-	for _, s := range []string{"q\n", "99\n", "2\nrun\n", "2\n/cancel\n", "2\nmyglm\n\n3\n"} {
-		if _, e := wizardArgs(bufio.NewReader(strings.NewReader(s)), &b); e == nil {
-			t.Fatal("accepted", s)
+	for _, id := range []string{"ark-agent", "ark-coding-team", "glm-global", "mimo-api"} {
+		q, _ := preset(id)
+		if got := modelAlias(q, "flash"); got != "flash" {
+			t.Fatal(id, got)
 		}
 	}
 }

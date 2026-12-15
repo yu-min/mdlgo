@@ -24,6 +24,7 @@ func TestArkCatalog(t *testing.T) {
 		}
 	}
 }
+
 func TestZaiFlags(t *testing.T) {
 	p, _ := preset("glm-global")
 	s := strings.Join(envFor(nil, p, []byte("fake"), p.Model), "\n")
@@ -33,6 +34,7 @@ func TestZaiFlags(t *testing.T) {
 		}
 	}
 }
+
 func TestMiMoKeyKind(t *testing.T) {
 	p, _ := preset("mimo-plan-cn")
 	for _, k := range []string{"tp-fake", "ttp-fake"} {
@@ -46,29 +48,6 @@ func TestMiMoKeyKind(t *testing.T) {
 	p, _ = preset("mimo-api")
 	if validateCredential(p, []byte("tp-fake")) == nil {
 		t.Fatal("mixed plan")
-	}
-}
-
-func TestScopedAliases(t *testing.T) {
-	p, _ := preset("ark-coding")
-	for _, a := range arkAliases {
-		if got := modelAlias(p, a.Name); got != a.Model {
-			t.Fatal(a.Name, got)
-		}
-		q := p
-		q.Model = a.Model
-		if err := configureCatalog(&q); err != nil {
-			t.Fatal(a, err)
-		}
-		if strings.HasSuffix(a.Model, "[1m]") && q.Compact != 1000000 {
-			t.Fatal(a, q.Compact)
-		}
-	}
-	for _, id := range []string{"ark-agent", "ark-coding-team", "glm-global", "mimo-api"} {
-		q, _ := preset(id)
-		if got := modelAlias(q, "flash"); got != "flash" {
-			t.Fatal(id, got)
-		}
 	}
 }
 
@@ -104,4 +83,75 @@ func TestRemovedModels(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestAllPresetCatalogScopes(t *testing.T) {
+	r := modelCatalogRegistry()
+	if len(r) != len(registry()) {
+		t.Fatal(len(r))
+	}
+	for _, p := range registry() {
+		if _, ok := r[p.ID]; !ok {
+			t.Fatal(p.ID)
+		}
+		if p.Endpoint == "" && p.Auth != "native" {
+			continue
+		}
+		for _, m := range append([]string{p.Model}, mapValues(p.Roles)...) {
+			if m == "" {
+				continue
+			}
+			if _, ok := capability(p, m); !ok {
+				t.Fatal(p.ID, m)
+			}
+		}
+	}
+	p, _ := preset("ark-coding")
+	m, ok := capability(p, "flash")
+	if !ok || m.ContextK != 1024 || m.OutputK != 384 {
+		t.Fatal(m)
+	}
+	m, ok = capability(p, "mini")
+	if !ok || m.ContextK != 256 {
+		t.Fatal(m)
+	}
+	p.Endpoint = "https://example.com"
+	if _, ok := capability(p, "deepseek-v4.1-flash"); ok {
+		t.Fatal("cross endpoint")
+	}
+	p, _ = preset("ark-agent")
+	if _, ok := capability(p, "glm-5.4"); ok {
+		t.Fatal("cross plan")
+	}
+	p, _ = preset("kimi-code")
+	m, ok = capability(p, p.Model)
+	if !ok || m.ContextTokens != 1048576 || m.StandardContextTokens != 262144 || p.Context != 262144 {
+		t.Fatal(m, p)
+	}
+	p, _ = preset("minimax-cn")
+	m, ok = capability(p, p.Model)
+	if !ok || p.Compact != 524288 || m.ContextLabel == "524288" {
+		t.Fatal(m, p)
+	}
+	p, _ = preset("ark-coding")
+	p.Aliases = map[string]string{"daily": "glm-5.4[1m]"}
+	m, ok = capability(p, "daily")
+	if !ok || m.ID != "glm-5.4" {
+		t.Fatal(m)
+	}
+	for _, entry := range r {
+		for _, m := range entry.Models {
+			if m.ID == "kimi-k3" || m.ID == "doubao-embedding-vision" {
+				t.Fatal(m)
+			}
+		}
+	}
+}
+
+func mapValues(m map[string]string) []string {
+	var out []string
+	for _, v := range m {
+		out = append(out, v)
+	}
+	return out
 }

@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -28,6 +29,7 @@ func TestPrivacyDefaults(t *testing.T) {
 		}
 	}
 }
+
 func TestPrivacySettings(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
 	for _, s := range []string{`{"env":{"DISABLE_TELEMETRY":"1","CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC":1}}`, `{"env":{"DISABLE_TELEMETRY":"1"}}`} {
@@ -47,6 +49,7 @@ func TestPrivacySettings(t *testing.T) {
 		}
 	}
 }
+
 func TestProfileResolution(t *testing.T) {
 	a := App{Root: t.TempDir()}
 	if err := os.Mkdir(filepath.Join(a.Root, "profiles"), 0700); err != nil {
@@ -77,6 +80,7 @@ func TestProfileResolution(t *testing.T) {
 		t.Fatal(id, e)
 	}
 }
+
 func TestMenuChoice(t *testing.T) {
 	for _, s := range []string{"0\n", "q\n", "3\n", "foo\n", ""} {
 		if _, e := menuChoice(bufio.NewReader(strings.NewReader(s)), &bytes.Buffer{}, "", 2); e == nil {
@@ -85,5 +89,18 @@ func TestMenuChoice(t *testing.T) {
 	}
 	if v, e := menuChoice(bufio.NewReader(strings.NewReader("2\n")), &bytes.Buffer{}, "", 2); v != 2 || e != nil {
 		t.Fatal(v, e)
+	}
+}
+
+func TestWizard(t *testing.T) {
+	var b bytes.Buffer
+	args, e := wizardArgs(bufio.NewReader(strings.NewReader("2\nmyglm\n\n2\n")), &b)
+	if e != nil || !reflect.DeepEqual(args, []string{"glm-cn", "--id", "myglm", "--model", "glm-5.4[1m]", "--ephemeral"}) {
+		t.Fatal(args, e, b.String())
+	}
+	for _, s := range []string{"q\n", "99\n", "2\nrun\n", "2\n/cancel\n", "2\nmyglm\n\n3\n"} {
+		if _, e := wizardArgs(bufio.NewReader(strings.NewReader(s)), &b); e == nil {
+			t.Fatal("accepted", s)
+		}
 	}
 }

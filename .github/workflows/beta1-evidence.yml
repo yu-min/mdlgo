@@ -2,7 +2,7 @@ name: Beta.1 Linux acceptance evidence
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'refactor/beta2-test-suite']
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.5'
@@ -68,6 +69,72 @@ jobs:
       - name: Unit tests
         if: ${{ !cancelled() }}
         run: go test -count=1 -v ./...
+      - name: Test refactor baseline and coverage equivalence
+        if: ${{ !cancelled() && github.ref == 'refs/heads/refactor/beta2-test-suite' }}
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline=3a88e6f0292bec590b16f0b41e277a43a35ee17f
+          scratch="$RUNNER_TEMP/mdlgo-refactor-baseline"
+          mkdir -p "$scratch/base" "$scratch/home-before" "$scratch/home-after"
+          git archive "$baseline" | tar -x -C "$scratch/base"
+          export GOCACHE="$(go env GOCACHE)"
+          export GOTELEMETRY=off MDLGO_NO_UPDATE_CHECK=1 MDLGO_NO_MODEL_CHECK=1
+          (
+            cd "$scratch/base"
+            HOME="$scratch/home-before" go test -list '^(Test|Fuzz|Benchmark)' . > "$scratch/before.list"
+            HOME="$scratch/home-before" go test -count=1 -covermode=set -coverprofile="$scratch/before.cover" ./...
+          )
+          HOME="$scratch/home-after" go test -list '^(Test|Fuzz|Benchmark)' . > "$scratch/after.list"
+          HOME="$scratch/home-after" go test -count=1 -covermode=set -coverprofile="$scratch/after.cover" ./...
+          python3 - "$scratch" "$GITHUB_WORKSPACE" <<'PY'
+          import pathlib, re, sys
+          s, current = map(pathlib.Path, sys.argv[1:])
+          rename = {"TestAlpha11ContextPolicy":"TestContextPolicy","TestAlpha11ContextRejections":"TestContextRejections","TestAlpha11KimiEligibility":"TestContextKimiEligibility","TestAlpha11RoleConsistency":"TestContextRoleConsistency","TestAlpha11ConservativeCompact":"TestContextConservativeCompact","TestAlpha11Completion":"TestContextCompletion","TestAlpha11RegistryScope":"TestContextRegistryScope","TestBetaFrozenQwenInventories":"TestQwenScopedInventories","TestBetaFrozenKimiInventoryAndMessages":"TestKimiInventoryAndMessages","TestBetaFrozenOpenRouterGateway":"TestOpenRouterGatewayCompatibility","TestBetaFrozenMiniMaxLLM":"TestMiniMaxLLMInventory","TestBetaQwenRequestParameterBlocks":"TestQwenRequestParameterBlocks","TestBetaQwenTeamPluralCapabilities":"TestQwenTeamPluralCapabilities","TestBetaKimiEnumScalarShapes":"TestKimiEnumScalarShapes"}
+          def tests(path):
+              return set(re.findall(r'^(?:Test|Fuzz|Benchmark)\w+$', path.read_text(), re.M))
+          before = tests(s/'before.list')
+          after = tests(s/'after.list')
+          assert set(rename) <= before, "rename map does not match baseline"
+          expected = {rename.get(n, n) for n in before}
+          assert len(expected) == len(before), "rename collision"
+          assert expected == after, f"test inventory mismatch: lost={sorted(expected-after)} added={sorted(after-expected)}"
+          def functions(root):
+              result = {}
+              for p in sorted(root.glob('*_test.go')):
+                  src = p.read_text()
+                  matches = list(re.finditer(r'^func ([A-Za-z_]\w*)\(', src, re.M))
+                  for i, m in enumerate(matches):
+                      name = m.group(1)
+                      end = matches[i+1].start() if i+1 < len(matches) else len(src)
+                      assert name not in result, "duplicate function"
+                      result[name] = src[m.start():end].rstrip()
+              return result
+          a, b = functions(s/'base'), functions(current)
+          normalized = {rename.get(n,n): body.replace('func '+n+'(', 'func '+rename.get(n,n)+'(', 1) for n,body in a.items()}
+          assert normalized == b, f"test function content mismatch: {sorted(n for n in normalized.keys()|b.keys() if normalized.get(n)!=b.get(n))}"
+          assert not list(current.glob('alpha*_test.go')), "legacy filenames remain"
+          def coverage(path):
+              lines = path.read_text().splitlines()
+              assert lines[0] == "mode: set"
+              blocks = {}
+              for line in lines[1:]:
+                  pos, statements, count = line.rsplit(' ', 2)
+                  key = (pos, int(statements))
+                  blocks[key] = max(blocks.get(key, 0), int(count))
+              return blocks
+          old, new = coverage(s/'before.cover'), coverage(s/'after.cover')
+          assert old.keys() == new.keys(), "production coverage block inventory changed"
+          lost = [k for k in old if old[k] and not new[k]]
+          assert not lost, f"covered production blocks lost: {lost}"
+          total = sum(n for _,n in old)
+          oldcovered = sum(k[1] for k,v in old.items() if v)
+          newcovered = sum(k[1] for k,v in new.items() if v)
+          print(f"PASS: discovered tests/fuzz/benchmarks {len(before)} -> {len(after)}; {len(rename)} renamed")
+          print(f"PASS: {len(a)} test-file functions unchanged after name normalization")
+          print(f"PASS: production statements covered {oldcovered}/{total} -> {newcovered}/{total}; {100*oldcovered/total:.2f}% -> {100*newcovered/total:.2f}%; lost blocks=0")
+          PY
       - name: Race detector
         if: ${{ !cancelled() }}
         run: go test -race -count=1 ./...
@@ -174,7 +241,7 @@ jobs:
           echo 'Automated dependency gate only; no release authorization, real Claude Code or native macOS/arm64 certification.'
 
       - name: Package the same accepted binaries and current SBOM (candidate only)
-        if: ${{ success() }}
+        if: ${{ success() && github.ref == 'refs/heads/main' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -217,7 +284,7 @@ jobs:
           tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/mdlgo-0.1.0-beta.1-candidate.tar.gz" mdlgo-beta1-bundle
           (cd "$RUNNER_TEMP"; sha256sum mdlgo-0.1.0-beta.1-candidate.tar.gz > mdlgo-0.1.0-beta.1-candidate.tar.gz.sha256)
       - name: Retain candidate artifact (not a release)
-        if: ${{ success() }}
+        if: ${{ success() && github.ref == 'refs/heads/main' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mdlgo-beta1-candidate-${{ github.run_id }}-${{ github.run_attempt }}

@@ -208,3 +208,46 @@ func TestPrivateReadRejectsUnsafeFiles(t *testing.T) {
 		t.Fatal("private hardlink accepted")
 	}
 }
+
+func TestPublicOnlyTransportPolicy(t *testing.T) {
+	for _, u := range []string{npmClaude + "latest", npmClaude + "stable"} {
+		r, _ := http.NewRequest("GET", u, nil)
+		if !allowedPublicRequest(r) {
+			t.Fatal(u)
+		}
+	}
+	for _, ss := range lifecycleRegistry() {
+		for _, s := range ss {
+			r, _ := http.NewRequest("GET", s.URL, nil)
+			if !allowedPublicRequest(r) {
+				t.Fatal(s.URL)
+			}
+		}
+	}
+	cases := []struct {
+		method, url, header string
+		body                bool
+	}{
+		{"POST", npmClaude + "latest", "", true}, {"GET", "https://api.anthropic.com/v1/messages", "", false}, {"GET", "https://api.deepseek.com/models", "", false}, {"GET", npmClaude + "latest?x=1", "", false}, {"GET", npmClaude + "latest", "Authorization", false}, {"GET", npmClaude + "latest", "Cookie", false}, {"GET", npmClaude + "latest", "User-Agent", false}, {"GET", npmClaude + "latest", "Accept", false}, {"GET", npmClaude + "latest", "x-api-key", false}, {"GET", npmClaude + "latest", "", true}, {"GET", "http://registry.npmjs.org/@anthropic-ai%2fclaude-code/latest", "", false},
+	}
+	for _, tc := range cases {
+		r, _ := http.NewRequest(tc.method, tc.url, nil)
+		if tc.body {
+			r, _ = http.NewRequest(tc.method, tc.url, strings.NewReader("secret"))
+		}
+		if tc.header != "" {
+			r.Header.Set(tc.header, "secret")
+		}
+		if allowedPublicRequest(r) {
+			t.Fatal(tc)
+		}
+		if _, e := updateClient().Transport.RoundTrip(r); e == nil || e.Error() != "request outside public metadata policy" {
+			t.Fatal(tc, e)
+		}
+	}
+	r, _ := http.NewRequest("GET", npmClaude+"latest", nil)
+	r.Host = "attacker.example"
+	if allowedPublicRequest(r) {
+		t.Fatal("host override")
+	}
+}

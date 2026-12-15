@@ -2,7 +2,7 @@ name: Beta.1 security hardening
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'refactor/beta2-test-suite']
   workflow_dispatch:
 
 permissions:

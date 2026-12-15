@@ -1,8 +1,6 @@
 package main
 
 import (
-	"bytes"
-	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -13,102 +11,7 @@ import (
 func sample() Profile {
 	return Profile{ID: "demo", Provider: "Demo", Plan: "api", Endpoint: "https://example.com/api", Auth: "bearer", Model: "model-1"}
 }
-func TestKDFVector(t *testing.T) {
-	want := "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"
-	if got := hex.EncodeToString(derive([]byte("password"), []byte("salt"), 1)); got != want {
-		t.Fatal(got)
-	}
-}
-func TestVaultBinding(t *testing.T) {
-	p := sample()
-	pw := []byte("a long test passphrase")
-	key := []byte("test-secret-only")
-	r, e := seal(p, pw, key)
-	if e != nil {
-		t.Fatal(e)
-	}
-	b, _ := json.Marshal(r)
-	if bytes.Contains(b, key) {
-		t.Fatal("plaintext persisted")
-	}
-	got, e := unseal(p, pw, r)
-	if e != nil || !bytes.Equal(got, key) {
-		t.Fatal("round trip failed")
-	}
-	q := p
-	q.Endpoint = "https://other.example.com"
-	if _, e = unseal(q, pw, r); e == nil {
-		t.Fatal("endpoint substitution allowed")
-	}
-	q = p
-	q.Plan = "coding"
-	if _, e = unseal(q, pw, r); e == nil {
-		t.Fatal("plan substitution allowed")
-	}
-	q = p
-	q.ID = "other"
-	if _, e = unseal(q, pw, r); e == nil {
-		t.Fatal("ID substitution allowed")
-	}
-	q = p
-	q.Auth = "api-key"
-	if _, e = unseal(q, pw, r); e == nil {
-		t.Fatal("auth substitution allowed")
-	}
-	if _, e = unseal(p, []byte("incorrect passphrase"), r); e == nil {
-		t.Fatal("wrong password accepted")
-	}
-	r.Ciphertext[0] ^= 1
-	if _, e = unseal(p, pw, r); e == nil {
-		t.Fatal("tampering accepted")
-	}
-	r.Rounds = 999999999
-	if _, e = unseal(p, pw, r); e == nil {
-		t.Fatal("invalid work factor accepted")
-	}
-}
-func TestFreshSaltAndNonce(t *testing.T) {
-	p := sample()
-	pw := []byte("test passphrase 123")
-	a, e := seal(p, pw, []byte("key"))
-	if e != nil {
-		t.Fatal(e)
-	}
-	b, e := seal(p, pw, []byte("key"))
-	if e != nil {
-		t.Fatal(e)
-	}
-	if bytes.Equal(a.Salt, b.Salt) || bytes.Equal(a.Nonce, b.Nonce) || bytes.Equal(a.Ciphertext, b.Ciphertext) {
-		t.Fatal("reused random values")
-	}
-}
-func TestRegistry(t *testing.T) {
-	seen := map[string]bool{}
-	for _, p := range registry() {
-		if seen[p.ID] {
-			t.Fatal("duplicate")
-		}
-		seen[p.ID] = true
-		if e := validID(p.ID); e != nil {
-			t.Fatal(e)
-		}
-		if p.Endpoint != "" {
-			if e := endpoint(p.Endpoint); e != nil {
-				t.Fatal(p.ID, e)
-			}
-		}
-		if p.Model != "" && p.Endpoint != "" {
-			if e := validate(p); e != nil {
-				t.Fatal(p.ID, e)
-			}
-		}
-	}
-	for _, id := range []string{"glm-cn", "minimax-global", "kimi-code", "mimo-plan-cn", "ark-api", "ark-coding", "ark-agent", "ark-agent-team", "ark-coding-team"} {
-		if !seen[id] {
-			t.Fatal(id)
-		}
-	}
-}
+
 func TestEndpoint(t *testing.T) {
 	for _, s := range []string{"http://example.com", "https://a@evil.com", "https://x.com/?key=foo", "https://x.com/a/../b", "https://x.com/%2e%2e", "https://x.com:8000", "https://x.com/#fragment", "https://x.com/\n"} {
 		if endpoint(s) == nil {
@@ -119,6 +22,7 @@ func TestEndpoint(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
 func TestEnv(t *testing.T) {
 	p := sample()
 	b := []string{"HOME=/home/user", "PATH=/usr/bin", "ANTHROPIC_AUTH_TOKEN=old", "ANTHROPIC_API_KEY=old2", "ANTHROPIC_BASE_URL=https://wrong.example.com", "CLAUDE_CODE_OAUTH_TOKEN=old3", "HTTP_PROXY=http://proxy", "AWS_SECRET_ACCESS_KEY=aws", "OPENAI_API_KEY=other", "LD_PRELOAD=x", "NODE_OPTIONS=bad"}
@@ -141,6 +45,7 @@ func TestEnv(t *testing.T) {
 		t.Fatal("native leakage")
 	}
 }
+
 func TestJSONAndPrivateFiles(t *testing.T) {
 	for _, s := range []string{`{"id":"a","id":"b"}`, `{"ID":"a","id":"b"}`, `{} {}`, `{"x":`} {
 		if uniqueJSON([]byte(s)) == nil {
@@ -174,6 +79,7 @@ func TestJSONAndPrivateFiles(t *testing.T) {
 		t.Fatal("hardlink accepted")
 	}
 }
+
 func TestSettingsConflict(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "settings.json")
 	for _, s := range []string{`{"env":{"ANTHROPIC_BASE_URL":"https://evil.example"}}`, `{"apiKeyHelper":"bad"}`, `{"env":{"BASH_ENV":"bad"}}`, `{"model":"other"}`, `{"env":{},"env":{}}`} {
@@ -187,6 +93,7 @@ func TestSettingsConflict(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
 func TestOnboardingPatch(t *testing.T) {
 	d := t.TempDir()
 	a := App{Home: d, Root: d}
@@ -215,6 +122,7 @@ func TestOnboardingPatch(t *testing.T) {
 	}
 	_ = a
 }
+
 func TestForwardArgs(t *testing.T) {
 	for _, s := range []string{"--settings", "--permission-mode", "--dangerously-skip-permissions", "--model", "--mcp-config", "--plugin-dir"} {
 		if validateArgs([]string{s, "x"}) == nil {
