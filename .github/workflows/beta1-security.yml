@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 20
     env:
       GOTOOLCHAIN: local
+      MDLGO_CI_ISOLATED: '1'
       GOFLAGS: -mod=vendor
       GOWORK: 'off'
       GOPROXY: 'off'

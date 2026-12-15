@@ -8,3 +8,10 @@ CI repeats coverage in isolated homes with the identical reviewed toolchain, che
 
 繁體中文：第一輪補強安全邊界及錯誤處理測試；以實測覆蓋率、無回歸和分模組報表驗收，不預稱達標。不修改產品邏輯、不使用正式憑證、不發布版本。
 简体中文：第一轮补强安全边界及错误处理测试；以实测覆盖率、无回归和分模块报告验收，不预称达标。不修改产品逻辑、不使用正式凭证、不发布版本。
+
+## Iteration 2
+
+Iteration 1 evidence (commit 9b9b2aee8a5b5def1ed5f00fe0934ad4ccbb1c8f): 124 tests, 2143/3719 covered statements (57.62%), no covered blocks lost. Formatting rejected one line; corrected. Linux ARM64 and offline Claude passed; macOS cancelled before execution, reason unconfirmed. Iteration 2 adds CI-isolated CLI and lock tests, fail-closed launcher/onboarding tests, cached model verification/lifecycle and completion matrices. Tests touching host process/ancestor policies require explicit disposable CI opt-in. No success-path in-process syscall.Exec is attempted. The existing synthetic CLI and signed metadata integration scripts also run on a separate instrumented binary inside a network namespace. Unit-only and combined coverage are reported separately; neither metric is silently substituted for the other. Successful syscall.Exec may not flush Go counters; no production instrumentation or policy change. The critical function inventory is explicit, with per-function targets and unmet cases reported (not hidden by averaging).
+
+繁體中文：第二輪修正格式，深化 CLI、鎖、目錄、啟動前置檢查及本地模型證據。單元與離線整合覆蓋率分開統計；不變更產品邏輯。
+简体中文：第二轮修正格式，深化 CLI、锁、目录、启动前置检查及本地模型证据。单元与离线集成覆盖率分别统计；不改变产品逻辑。

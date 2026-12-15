@@ -59,6 +59,25 @@ def main():
         "lost_blocks": lost, "modules": modules,
         "overall_target_pct": 75, "overall_target_met": new_count / total >= 0.75,
     }
+    # CLI instrumentation is supplementary, not a replacement for unit coverage.
+    integration_path = root / "integration.cover"
+    if integration_path.exists():
+        cli = blocks(integration_path)
+        unknown = cli.keys() - new.keys()
+        if unknown:
+            raise SystemExit(f"integration block inventory differs: {sorted(unknown)[:10]}")
+        combined = {k: max(v, cli.get(k, 0)) for k, v in new.items()}
+        combined_count = sum(k[1] for k, v in combined.items() if v)
+        report.update({
+            "combined_covered": combined_count,
+            "combined_pct": round(100 * combined_count / total, 2),
+            "combined_target_met": combined_count / total >= 0.75,
+            "integration_additional_statements": combined_count - new_count,
+        })
+        lines = ["mode: set"] + [
+            f"{pos} {n} {int(bool(v))}" for (pos, n), v in sorted(combined.items())
+        ]
+        (root / "combined.cover").write_text("\n".join(lines) + "\n")
     (root / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
     if a - b or lost or new_count <= old_count:

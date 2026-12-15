@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 15
     env:
       GOTOOLCHAIN: local
+      MDLGO_CI_ISOLATED: '1'
       GOWORK: 'off'
       GOFLAGS: -mod=vendor
       GOPROXY: 'off'
@@ -71,7 +72,7 @@ jobs:
         run: go test -count=1 -v ./...
       - name: WP-B coverage evidence and no-regression gate
         if: ${{ !cancelled() && github.ref == 'refs/heads/test/beta2-coverage' }}
-        timeout-minutes: 6
+        timeout-minutes: 9
         shell: bash
         run: |
           set -euo pipefail
@@ -89,7 +90,20 @@ jobs:
           HOME="$root/home-after" go test -count=1 -covermode=set -coverprofile="$root/report/after.cover" ./...
           go tool cover -func="$root/report/after.cover" > "$root/report/functions.txt"
           go tool cover -html="$root/report/after.cover" -o "$root/report/coverage.html"
+          # Instrument a disposable CLI only; never publish or install this build.
+          CGO_ENABLED=0 go build -cover -covermode=set -o "$root/mdlgo-cover" .
+          cov="$(sudo -n mktemp -d /home/mdlgo-cover.XXXXXX)"
+          trap 'sudo -n rm -rf -- "$cov"' EXIT
+          sudo -n chown nobody:"$(id -gn nobody)" "$cov"
+          for script in docs/test-cli.py docs/test-signed-catalog.py; do
+            sudo -n unshare --net env -i HOME="$root/home-after" PATH=/usr/bin:/bin LANG=C.UTF-8 GOCOVERDIR="$cov" /usr/bin/python3 "$GITHUB_WORKSPACE/$script" "$root/mdlgo-cover"
+          done
+          sudo -n chown -R "$(id -u):$(id -g)" "$cov"
+          go tool covdata textfmt -i="$cov" -o="$root/report/integration.cover"
           python3 tools/coverage_compare.py "$root/report"
+          go tool cover -func="$root/report/combined.cover" > "$root/report/combined-functions.txt"
+          go tool cover -html="$root/report/combined.cover" -o "$root/report/combined-coverage.html"
+          python3 tools/coverage_critical.py "$root/report"
       - name: Retain public-source-only coverage report
         if: ${{ !cancelled() && github.ref == 'refs/heads/test/beta2-coverage' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

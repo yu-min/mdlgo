@@ -138,7 +138,7 @@ func TestStrictJSONSchemaAndDepth(t *testing.T) {
 	if uniqueJSON([]byte(strings.Repeat("[", 65)+"0"+strings.Repeat("]", 65))) == nil {
 		t.Fatal("excessive nesting accepted")
 	}
-	if err := uniqueJSON([]byte(strings.Repeat("[", 64)+"0"+strings.Repeat("]", 64))); err != nil {
+	if err := uniqueJSON([]byte(strings.Repeat("[", 64) + "0" + strings.Repeat("]", 64))); err != nil {
 		t.Fatal("supported nesting rejected", err)
 	}
 	if uniqueJSON([]byte("{\"a\":{\"x\":1,\"X\":2}}")) == nil {
