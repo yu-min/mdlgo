@@ -2,7 +2,7 @@ name: Beta.1 native ARM64 acceptance
 
 on:
   push:
-    branches: [main, 'refactor/beta2-test-suite']
+    branches: [main]
   workflow_dispatch:
 
 permissions:
