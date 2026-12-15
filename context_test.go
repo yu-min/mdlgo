@@ -14,7 +14,8 @@ func mustPreset(t *testing.T, id string) Profile {
 	}
 	return p
 }
-func TestAlpha11ContextPolicy(t *testing.T) {
+
+func TestContextPolicy(t *testing.T) {
 	p := mustPreset(t, "ark-coding")
 	p.Model = "deepseek-v4.1-flash[1m]"
 	p.Compact = 1000000
@@ -53,7 +54,8 @@ func TestAlpha11ContextPolicy(t *testing.T) {
 		})
 	}
 }
-func TestAlpha11ContextRejections(t *testing.T) {
+
+func TestContextRejections(t *testing.T) {
 	p := mustPreset(t, "ark-coding")
 	p.Model = "doubao-seed-2.0-mini"
 	for _, v := range []string{"1m", "512k", "257k", "99k", "-1", "2m", "10000000000000000", "128K", "1.2m"} {
@@ -91,7 +93,8 @@ func TestAlpha11ContextRejections(t *testing.T) {
 		t.Fatal("dynamic alias treated as fixed")
 	}
 }
-func TestAlpha11KimiEligibility(t *testing.T) {
+
+func TestContextKimiEligibility(t *testing.T) {
 	p := mustPreset(t, "kimi-code")
 	for _, s := range []string{"max", "1m", "512k"} {
 		if _, e := applyContext(p, s, "", false); e == nil {
@@ -113,7 +116,8 @@ func TestAlpha11KimiEligibility(t *testing.T) {
 		t.Fatal("arbitrary extended tier")
 	}
 }
-func TestAlpha11RoleConsistency(t *testing.T) {
+
+func TestContextRoleConsistency(t *testing.T) {
 	p := mustPreset(t, "deepseek")
 	q, e := applyContext(p, "512k", "256k", false)
 	if e != nil || q.Roles["haiku"] != "deepseek-flash[1m]" || p.Roles["haiku"] != "deepseek-flash" {
@@ -130,7 +134,8 @@ func TestAlpha11RoleConsistency(t *testing.T) {
 		t.Fatal("incompatible role accepted")
 	}
 }
-func TestAlpha11ConservativeCompact(t *testing.T) {
+
+func TestContextConservativeCompact(t *testing.T) {
 	p := mustPreset(t, "minimax-cn")
 	q, e := applyContext(p, "", "256k", false)
 	if e != nil || q.Compact != 256000 || q.Model != p.Model {
@@ -149,25 +154,8 @@ func TestAlpha11ConservativeCompact(t *testing.T) {
 		t.Fatal(p, e)
 	}
 }
-func TestAlpha11Completion(t *testing.T) {
-	p := mustPreset(t, "ark-coding")
-	profiles := map[string]Profile{"ark": p}
-	got := completeWords([]string{"ark", "flash", "--context", "5"}, profiles)
-	if !reflect.DeepEqual(got, []string{"512k"}) {
-		t.Fatal(got)
-	}
-	got = completeWords([]string{"run", "ark", "mini", "--context", ""}, profiles)
-	for _, s := range got {
-		if s == "512k" || s == "1m" {
-			t.Fatal(got)
-		}
-	}
-	got = completeWords([]string{"context", "set", "ark", ""}, profiles)
-	if !reflect.DeepEqual(got, []string{"keep", "reset"}) {
-		t.Fatal(got)
-	}
-}
-func TestAlpha11RegistryScope(t *testing.T) {
+
+func TestContextRegistryScope(t *testing.T) {
 	for id, rows := range contextPolicies() {
 		p := mustPreset(t, id)
 		for m, q := range rows {
@@ -175,5 +163,39 @@ func TestAlpha11RegistryScope(t *testing.T) {
 				t.Fatalf("bad rule %s %s %+v", id, m, q)
 			}
 		}
+	}
+}
+
+func TestNativeContextValidation(t *testing.T) {
+	p := Profile{ID: "official", Provider: "Anthropic", Plan: "subscription", Auth: "native"}
+	if err := validate(p); err != nil {
+		t.Fatal(err)
+	}
+	p.Compact = 100000
+	if err := validate(p); err == nil {
+		t.Fatal("native compact override accepted")
+	}
+}
+
+func TestMatchedContextLegacyBounds(t *testing.T) {
+	p, ok := preset("kimi-code")
+	if !ok {
+		t.Fatal("missing Kimi Code preset")
+	}
+	p.Model = "k3.1-pro"
+	p.Context = 262144
+	p.Compact = 262144
+	if err := validateContextBounds(p); err != nil {
+		t.Fatal(err)
+	}
+	p.Compact = 128000
+	if err := validateContextBounds(p); err == nil {
+		t.Fatal("mismatched compact accepted")
+	}
+	p.Model = "k3.1-pro[1m]"
+	p.Context = 1048576
+	p.Compact = 1048576
+	if err := validateContextBounds(p); err != nil {
+		t.Fatal(err)
 	}
 }

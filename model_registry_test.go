@@ -286,3 +286,76 @@ func TestDynamicScopedConflicts(t *testing.T) {
 		t.Fatal("invalid output bound accepted")
 	}
 }
+
+func TestRegistryIndependence(t *testing.T) {
+	for _, q := range providers() {
+		p, _ := preset(q.ID)
+		if q.Endpoint != "" || q.Auth == "native" {
+			if presetIdentity(p) != q.ID {
+				t.Fatal(q.ID)
+			}
+		}
+		p.Model = "unrelated"
+		p.Source = "https://invalid.example"
+		if q.Endpoint != "" || q.Auth == "native" {
+			if presetIdentity(p) != q.ID {
+				t.Fatal("mutable model changed access identity")
+			}
+		}
+	}
+	for _, k := range []string{"\"model\"", "\"roles\"", "\"context\"", "\"compact\"", "\"retirement\""} {
+		if bytes.Contains(registryJSON, []byte(k)) {
+			t.Fatal("model metadata in provider registry", k)
+		}
+	}
+	for _, b := range [][]byte{modelPolicyJSON, modelCatalogJSON, lifecycleRegistryJSON} {
+		for _, k := range []string{"\"endpoint\"", "\"auth\"", "\"secret\""} {
+			if bytes.Contains(b, []byte(k)) {
+				t.Fatal("access settings in model registry", k)
+			}
+		}
+	}
+	seen := map[string]lifeSource{}
+	for id, ss := range lifecycleRegistry() {
+		if _, ok := preset(id); !ok {
+			t.Fatal("unknown preset", id)
+		}
+		for _, s := range ss {
+			if validID(s.ID) != nil || !strings.HasPrefix(s.URL, "https://") {
+				t.Fatal(s)
+			}
+			if x, ok := seen[s.ID]; ok && x != s {
+				t.Fatal("source id reused", s)
+			}
+			seen[s.ID] = s
+		}
+	}
+}
+
+func TestRegistry(t *testing.T) {
+	seen := map[string]bool{}
+	for _, p := range registry() {
+		if seen[p.ID] {
+			t.Fatal("duplicate")
+		}
+		seen[p.ID] = true
+		if e := validID(p.ID); e != nil {
+			t.Fatal(e)
+		}
+		if p.Endpoint != "" {
+			if e := endpoint(p.Endpoint); e != nil {
+				t.Fatal(p.ID, e)
+			}
+		}
+		if p.Model != "" && p.Endpoint != "" {
+			if e := validate(p); e != nil {
+				t.Fatal(p.ID, e)
+			}
+		}
+	}
+	for _, id := range []string{"glm-cn", "minimax-global", "kimi-code", "mimo-plan-cn", "ark-api", "ark-coding", "ark-agent", "ark-agent-team", "ark-coding-team"} {
+		if !seen[id] {
+			t.Fatal(id)
+		}
+	}
+}
