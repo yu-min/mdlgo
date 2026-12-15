@@ -2,7 +2,7 @@ name: Beta.1 real Claude executable check
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'test/beta2-coverage']
   workflow_dispatch:
 
 permissions:

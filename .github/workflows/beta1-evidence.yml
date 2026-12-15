@@ -2,7 +2,7 @@ name: Beta.1 Linux acceptance evidence
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'test/beta2-coverage']
   workflow_dispatch:
 
 permissions:
@@ -15,9 +15,10 @@ concurrency:
 jobs:
   evidence:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       GOTOOLCHAIN: local
+      MDLGO_CI_ISOLATED: '1'
       GOWORK: 'off'
       GOFLAGS: -mod=vendor
       GOPROXY: 'off'
@@ -29,6 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.5'
@@ -68,6 +70,71 @@ jobs:
       - name: Unit tests
         if: ${{ !cancelled() }}
         run: go test -count=1 -v ./...
+      - name: Persistent security coverage floor (Linux AMD64)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mdlgo-coverage"
+          mkdir -p "$root/home" "$root/report"
+          export GOCACHE="$(go env GOCACHE)"
+          export GOTELEMETRY=off MDLGO_NO_UPDATE_CHECK=1 MDLGO_NO_MODEL_CHECK=1
+          HOME="$root/home" go test -count=1 -covermode=set -coverprofile="$root/report/after.cover" ./...
+          go tool cover -func="$root/report/after.cover" > "$root/report/functions.txt"
+          python3 tools/coverage_gate.py "$root/report"
+      - name: Retain persistent coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mdlgo-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mdlgo-coverage/report/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: WP-B coverage evidence and no-regression gate
+        if: ${{ !cancelled() && github.ref == 'refs/heads/test/beta2-coverage' }}
+        timeout-minutes: 9
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mdlgo-wpb-coverage"
+          mkdir -p "$root/base" "$root/report" "$root/home-before" "$root/home-after"
+          git archive 37fcfd7f1ac70cf33cf7a8cef39199b956c954e2 | tar -x -C "$root/base"
+          export GOCACHE="$(go env GOCACHE)"
+          export GOTELEMETRY=off MDLGO_NO_UPDATE_CHECK=1 MDLGO_NO_MODEL_CHECK=1
+          (
+            cd "$root/base"
+            HOME="$root/home-before" go test -list '^(Test|Fuzz|Benchmark)' . > "$root/report/before.list"
+            HOME="$root/home-before" go test -count=1 -covermode=set -coverprofile="$root/report/before.cover" ./...
+          )
+          HOME="$root/home-after" go test -list '^(Test|Fuzz|Benchmark)' . > "$root/report/after.list"
+          HOME="$root/home-after" go test -count=1 -covermode=set -coverprofile="$root/report/after.cover" ./...
+          go tool cover -func="$root/report/after.cover" > "$root/report/functions.txt"
+          go tool cover -html="$root/report/after.cover" -o "$root/report/coverage.html"
+          # Instrument a disposable CLI only; never publish or install this build.
+          CGO_ENABLED=0 go build -cover -covermode=set -o "$root/mdlgo-cover" .
+          cov="$(sudo -n mktemp -d /home/mdlgo-cover.XXXXXX)"
+          trap 'sudo -n rm -rf -- "$cov"' EXIT
+          sudo -n chown nobody:"$(id -gn nobody)" "$cov"
+          for script in docs/test-cli.py docs/test-signed-catalog.py; do
+            sudo -n unshare --net env -i HOME="$root/home-after" PATH=/usr/bin:/bin LANG=C.UTF-8 GOCOVERDIR="$cov" /usr/bin/python3 "$GITHUB_WORKSPACE/$script" "$root/mdlgo-cover"
+          done
+          sudo -n chown -R "$(id -u):$(id -g)" "$cov"
+          go tool covdata textfmt -i="$cov" -o="$root/report/integration.cover"
+          python3 tools/coverage_compare.py "$root/report"
+          go tool cover -func="$root/report/combined.cover" > "$root/report/combined-functions.txt"
+          go tool cover -html="$root/report/combined.cover" -o "$root/report/combined-coverage.html"
+          python3 tools/coverage_critical.py "$root/report"
+      - name: Retain public-source-only coverage report
+        if: ${{ !cancelled() && github.ref == 'refs/heads/test/beta2-coverage' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mdlgo-wpb-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mdlgo-wpb-coverage/report/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Race detector
         if: ${{ !cancelled() }}
         run: go test -race -count=1 ./...

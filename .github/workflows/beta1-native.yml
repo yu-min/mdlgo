@@ -2,7 +2,7 @@ name: Beta.1 native ARM64 acceptance
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'test/beta2-coverage']
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,7 @@ jobs:
     timeout-minutes: 10
     env:
       GOTOOLCHAIN: local
+      MDLGO_CI_ISOLATED: '1'
       GOFLAGS: -mod=vendor
       GOPROXY: 'off'
       GOWORK: 'off'
