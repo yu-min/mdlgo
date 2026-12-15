@@ -22,3 +22,12 @@ Iteration 2 coverage evidence (commit 8d006cb89c59708ffec0fd8232c82101e2bcc626, 
 
 繁體中文：第二輪整體單元覆蓋率 76.50%，聯合覆蓋率 79.99%，31 個關鍵函式中 18 個達 90%；第三輪補強可重現的安全失敗路徑，維持嚴格門禁。
 简体中文：第二轮整体单元覆盖率 76.50%，联合覆盖率 79.99%，31 个关键函数中 18 个达 90%；第三轮补强可重现的安全失败路径，维持严格门禁。
+
+## Iteration 4: final critical fault coverage and persistent gate
+
+Iteration 3 evidence: commit 410f661e5c3af7b640d630bb582a728dae8cb6e4, run 49588006719, 136 discovered tests, 2894/3719 unit statements (77.82%), 3023/3719 combined (81.29%), zero lost original blocks; 27/31 critical functions reach 90%. Security, both ARM64 native jobs and offline real-Claude passed. Linux failed only on Ark Agent personal source (first response missing expected table, retry timeout, 38/39). The full source audit remains mandatory.
+
+Iteration 4 exercises actual kernel EIO for fchmod/write/fsync/renameat and readlinkat on a dedicated Linux OS thread. The thread is retired, no production fault hook or new dependency. Portable CI tests exercise post-rename directory-open/durability failure, and missing working directory. Confirm that pre-rename faults preserve original bytes, temporary files are removed, and a post-rename durability failure is returned even if new bytes already exist. A persistent Linux gate retains the 75% overall and 90% per-critical-function raw targets. The four fixed-contract defensive returns in seal are recorded separately, bound to main.go blob 85acb7aa099bbb9f97356e095b6a75d4fd23694c, pinned Go 1.27.5 and exact uncovered blocks; no statements excluded from raw metrics. Go crypto/rand.Read fills its buffer or fatally terminates on system entropy failure; fixed 32-byte AES key and default GCM parameters make the two constructor error returns non-reproducible with these inputs. No production changes, no removal of defensive checks, no manufactured coverage. This source-bound exception is a proposed engineering review disposition, not a claim of raw 90%; maintainer review remains required before final integration. Any other missed critical function blocks the persistent gate. CI must verify the actual results.
+
+繁體中文：第四輪新增隔離系統 I/O 故障注入、目錄與工作路徑失敗測試，建立持續覆蓋率門禁。seal 四個固定契約防禦分支以來源綁定例外單獨記錄，原始覆蓋率不變，須維護者審查。完整公開來源稽核不可跳過。
+简体中文：第四轮新增隔离系统 I/O 故障注入、目录与工作路径失败测试，建立持续覆盖率门禁。seal 四个固定契约防御分支以源码绑定例外单独记录，原始覆盖率不变，须维护者审查。完整公开来源审计不可跳过。

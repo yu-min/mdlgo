@@ -15,7 +15,7 @@ concurrency:
 jobs:
   evidence:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       GOTOOLCHAIN: local
       MDLGO_CI_ISOLATED: '1'
@@ -70,6 +70,28 @@ jobs:
       - name: Unit tests
         if: ${{ !cancelled() }}
         run: go test -count=1 -v ./...
+      - name: Persistent security coverage floor (Linux AMD64)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mdlgo-coverage"
+          mkdir -p "$root/home" "$root/report"
+          export GOCACHE="$(go env GOCACHE)"
+          export GOTELEMETRY=off MDLGO_NO_UPDATE_CHECK=1 MDLGO_NO_MODEL_CHECK=1
+          HOME="$root/home" go test -count=1 -covermode=set -coverprofile="$root/report/after.cover" ./...
+          go tool cover -func="$root/report/after.cover" > "$root/report/functions.txt"
+          python3 tools/coverage_gate.py "$root/report"
+      - name: Retain persistent coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mdlgo-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mdlgo-coverage/report/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: WP-B coverage evidence and no-regression gate
         if: ${{ !cancelled() && github.ref == 'refs/heads/test/beta2-coverage' }}
         timeout-minutes: 9
