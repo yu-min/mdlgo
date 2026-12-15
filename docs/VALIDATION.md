@@ -1,0 +1,5 @@
+# Beta.1 validation and limitations
+
+Prior private development validation of the executable version 0.1.0-beta.1 passed Linux formatting, unit/race/vet, generated catalog, standard vendor reproduction, compliance and four target SBOM/builds, mock CLI/signature/installer, source and four binary known-vulnerability scans, public source audit 39/39, Linux/macOS ARM64 native tests and an offline pinned real Claude executable check. The clean snapshot has a different Git root and licensing/build metadata; rerun all CI on that exact root before releasing its artifacts. Public results will be visible in the new repository's Actions history.
+
+Mock E2E and public source parsing are not provider-account entitlement, actual inference, a live Claude session or a guarantee of availability. Native macOS AMD64 and actual macOS Claude integration are not verified. No independent security audit or publisher signature is claimed. Retain only the same binaries that passed release checks, with current SBOM, licensing notices and integrity hashes. See SECURITY.md and docs/BETA1-RELEASE-ENGINEERING.md.

@@ -1,0 +1,92 @@
+name: Beta.1 native ARM64 acceptance
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta1-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            target: linux
+          - runner: macos-15
+            target: darwin
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    env:
+      GOTOOLCHAIN: local
+      GOFLAGS: -mod=vendor
+      GOPROXY: 'off'
+      GOWORK: 'off'
+      MDLGO_NO_UPDATE_CHECK: '1'
+      MDLGO_NO_MODEL_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          check-latest: false
+          cache: false
+      - name: Verify actual native architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          uname -sm
+          go version
+          test "$(go env GOHOSTARCH)" = arm64
+          test "$(go env GOHOSTOS)" = "${{ matrix.target }}"
+      - name: Native unit, race and vet (isolated temporary home)
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d "$HOME/mdlgo-native.XXXXXX")"
+          root="$(cd "$root" && pwd -P)"
+          trap 'rm -rf -- "$root"' EXIT
+          mkdir -m 0700 "$root/home" "$root/tmp" "$root/cache"
+          export HOME="$root/home" TMPDIR="$root/tmp" GOCACHE="$root/cache"
+          export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
+          go test -count=1 ./...
+          go test -race -count=1 ./...
+          go vet ./...
+      - name: Native executable and shell completion
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d "$HOME/mdlgo-shell.XXXXXX")"
+          root="$(cd "$root" && pwd -P)"
+          trap 'rm -rf -- "$root"' EXIT
+          mkdir -m 0700 "$root/home" "$root/bin"
+          CGO_ENABLED=0 go build -trimpath -o "$root/bin/mdlgo" .
+          file "$root/bin/mdlgo"
+          export HOME="$root/home" PATH="$root/bin:$PATH"
+          export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
+          mdlgo version
+          mdlgo providers > /dev/null
+          mdlgo models ark > /dev/null
+          mdlgo completion bash > "$root/bash-completion"
+          bash -n "$root/bash-completion"
+          mdlgo completion zsh > "$root/zsh-completion"
+          if [ "${{ matrix.target }}" = darwin ]; then
+            zsh -n "$root/zsh-completion"
+            zsh -f -c 'autoload -Uz compinit; compinit -D; source "$1"; words=(mdlgo a); CURRENT=2; compadd() { print -rl -- "$@"; }; _mdlgo_complete' zsh "$root/zsh-completion" > "$root/zsh-result"
+            grep -qx add "$root/zsh-result"
+            grep -qx alias "$root/zsh-result"
+            echo 'PASS native Zsh completion callback'
+          fi
+          test ! -e "$HOME/.config/mdlgo"
+          test ! -e "$HOME/.local/share/mdlgo"
+          echo 'PASS native read-only CLI smoke; no real Claude or inference'

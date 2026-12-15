@@ -1,0 +1,546 @@
+{
+  "ark-coding": {
+    "Models": [
+      {
+        "ID": "ark-code-latest",
+        "ContextK": 0,
+        "OutputK": 0,
+        "Modalities": "dynamic",
+        "Status": "alias",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "dynamic",
+        "OutputLabel": "dynamic",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "doubao-seed-evolving",
+        "ContextK": 1024,
+        "OutputK": 256,
+        "Modalities": "text,image,video",
+        "Status": "active",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "1024K",
+        "OutputLabel": "256K",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "doubao-seed-2.1-pro",
+        "ContextK": 1024,
+        "OutputK": 256,
+        "Modalities": "text,image,video",
+        "Status": "active",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "1024K",
+        "OutputLabel": "256K",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "doubao-seed-2.1-lite",
+        "ContextK": 1024,
+        "OutputK": 256,
+        "Modalities": "text,image,video,audio",
+        "Status": "active",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "1024K",
+        "OutputLabel": "256K",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "doubao-seed-2.0-mini",
+        "ContextK": 256,
+        "OutputK": 128,
+        "Modalities": "text,image,video,audio",
+        "Status": "active",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "256K",
+        "OutputLabel": "128K",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "glm-5.4",
+        "ContextK": 1024,
+        "OutputK": 128,
+        "Modalities": "text,image,video",
+        "Status": "active",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "1024K",
+        "OutputLabel": "128K",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "glm-5.3-flash",
+        "ContextK": 1024,
+        "OutputK": 128,
+        "Modalities": "text,image,video",
+        "Status": "active",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "1024K",
+        "OutputLabel": "128K",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "glm-5.3",
+        "ContextK": 1024,
+        "OutputK": 128,
+        "Modalities": "text",
+        "Status": "active",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "1024K",
+        "OutputLabel": "128K",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "deepseek-v4.1-flash",
+        "ContextK": 1024,
+        "OutputK": 384,
+        "Modalities": "text,image,video",
+        "Status": "active",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "1024K",
+        "OutputLabel": "384K",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "deepseek-v4.1-flash-economy",
+        "ContextK": 1024,
+        "OutputK": 384,
+        "Modalities": "text,image,video",
+        "Status": "active",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "1024K",
+        "OutputLabel": "384K",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "deepseek-v4-flash",
+        "ContextK": 1024,
+        "OutputK": 384,
+        "Modalities": "text",
+        "Status": "active",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "1024K",
+        "OutputLabel": "384K",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "deepseek-v4-pro",
+        "ContextK": 1024,
+        "OutputK": 384,
+        "Modalities": "text",
+        "Status": "active",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "1024K",
+        "OutputLabel": "384K",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "kimi-k3.1-pro",
+        "ContextK": 1024,
+        "OutputK": 1024,
+        "Modalities": "text,image,video",
+        "Status": "active",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "1024K",
+        "OutputLabel": "1024K",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "kimi-k2.8-preview",
+        "ContextK": 1024,
+        "OutputK": 128,
+        "Modalities": "text,image,video",
+        "Status": "preview",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+        "Evidence": "bundled-spec",
+        "ContextLabel": "1024K",
+        "OutputLabel": "128K",
+        "Checked": "2026-12-14"
+      }
+    ],
+    "Aliases": [
+      {
+        "Name": "auto",
+        "Model": "ark-code-latest"
+      },
+      {
+        "Name": "flash",
+        "Model": "deepseek-v4.1-flash[1m]"
+      },
+      {
+        "Name": "economy",
+        "Model": "deepseek-v4.1-flash-economy[1m]"
+      },
+      {
+        "Name": "deepseek",
+        "Model": "deepseek-v4-pro[1m]"
+      },
+      {
+        "Name": "glm",
+        "Model": "glm-5.4[1m]"
+      },
+      {
+        "Name": "glm-flash",
+        "Model": "glm-5.3-flash[1m]"
+      },
+      {
+        "Name": "kimi",
+        "Model": "kimi-k3.1-pro[1m]"
+      },
+      {
+        "Name": "doubao",
+        "Model": "doubao-seed-2.1-pro[1m]"
+      },
+      {
+        "Name": "lite",
+        "Model": "doubao-seed-2.1-lite[1m]"
+      },
+      {
+        "Name": "mini",
+        "Model": "doubao-seed-2.0-mini"
+      }
+    ]
+  },
+  "official": {
+    "Models": [],
+    "Aliases": []
+  },
+  "anthropic-api": {
+    "Models": [],
+    "Aliases": []
+  },
+  "glm-cn": {
+    "Models": [
+      {
+        "ID": "glm-5.3-flash",
+        "Status": "unverified",
+        "SourceURL": "https://zcode.z.ai/cn/docs/configuration",
+        "Evidence": "prior-model-reference",
+        "ContextLabel": "1M (reference)",
+        "OutputLabel": "128K (reference)",
+        "Eligibility": "Exact plan limits not revalidated"
+      },
+      {
+        "ID": "glm-5.4",
+        "Status": "unverified",
+        "SourceURL": "https://zcode.z.ai/cn/docs/configuration",
+        "Evidence": "prior-model-reference",
+        "ContextLabel": "1M (reference)",
+        "OutputLabel": "128K (reference)",
+        "Eligibility": "Exact plan limits not revalidated"
+      }
+    ],
+    "Aliases": []
+  },
+  "glm-global": {
+    "Models": [
+      {
+        "ID": "glm-5.3-flash",
+        "Status": "unverified",
+        "SourceURL": "https://docs.z.ai/devpack/tool/claude",
+        "Evidence": "prior-model-reference",
+        "ContextLabel": "1M (reference)",
+        "OutputLabel": "128K (reference)",
+        "Eligibility": "Exact plan limits not revalidated"
+      },
+      {
+        "ID": "glm-5.4",
+        "Status": "unverified",
+        "SourceURL": "https://docs.z.ai/devpack/tool/claude",
+        "Evidence": "prior-model-reference",
+        "ContextLabel": "1M (reference)",
+        "OutputLabel": "128K (reference)",
+        "Eligibility": "Exact plan limits not revalidated"
+      }
+    ],
+    "Aliases": []
+  },
+  "minimax-cn": {
+    "Models": [
+      {
+        "ID": "MiniMax-M4",
+        "Status": "unverified",
+        "SourceURL": "https://platform.minimax.cn/docs/m-plan/claude-code",
+        "Evidence": "prior-model-reference",
+        "ContextLabel": "1M (reference)",
+        "OutputLabel": "256K (reference)",
+        "Eligibility": "Exact plan limits not revalidated"
+      }
+    ],
+    "Aliases": []
+  },
+  "minimax-global": {
+    "Models": [
+      {
+        "ID": "MiniMax-M4",
+        "Status": "unverified",
+        "SourceURL": "https://platform.minimax.io/docs/m-plan/claude-code",
+        "Evidence": "prior-model-reference",
+        "ContextLabel": "1M (reference)",
+        "OutputLabel": "256K (reference)",
+        "Eligibility": "Exact plan limits not revalidated"
+      }
+    ],
+    "Aliases": []
+  },
+  "kimi-api": {
+    "Models": [
+      {
+        "ID": "kimi-k3.1-pro",
+        "Status": "active",
+        "SourceURL": "https://platform.kimi.ai/",
+        "Evidence": "official-doc",
+        "ContextLabel": "1M",
+        "OutputLabel": "unknown",
+        "Modalities": "text,image",
+        "Checked": "2026-12-14"
+      }
+    ],
+    "Aliases": []
+  },
+  "kimi-code": {
+    "Models": [
+      {
+        "ID": "k3.1-pro",
+        "Status": "active",
+        "SourceURL": "https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html",
+        "Evidence": "official-doc",
+        "ContextLabel": "256K / up to 1M",
+        "OutputLabel": "unknown",
+        "ContextTokens": 1048576,
+        "StandardContextTokens": 262144,
+        "Eligibility": "Higher-tier members only for extended context; see provider configuration",
+        "Checked": "2026-12-14"
+      }
+    ],
+    "Aliases": []
+  },
+  "mimo-api": {
+    "Models": [
+      {
+        "ID": "mimo-v2.6-pro",
+        "Status": "active",
+        "SourceURL": "https://mimo.mi.com/platform/docs/updates/model",
+        "Evidence": "official-model-spec",
+        "ContextLabel": "1M",
+        "OutputLabel": "unknown",
+        "Modalities": "text,image,video,audio",
+        "Checked": "2026-12-14"
+      }
+    ],
+    "Aliases": []
+  },
+  "mimo-plan-cn": {
+    "Models": [
+      {
+        "ID": "mimo-v2.6-pro",
+        "Status": "unverified",
+        "SourceURL": "https://mimo.mi.com/docs/zh-CN/tokenplan/integration/opencode",
+        "Evidence": "official-plan-guide",
+        "ContextLabel": "1M (model spec)",
+        "OutputLabel": "unknown",
+        "Modalities": "text,image,video,audio",
+        "Eligibility": "Plan-specific entitlement not verified",
+        "Checked": "2026-12-14"
+      }
+    ],
+    "Aliases": []
+  },
+  "deepseek": {
+    "Models": [
+      {
+        "ID": "deepseek-flash",
+        "Status": "active",
+        "SourceURL": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+        "Evidence": "official-doc",
+        "ContextLabel": "1M",
+        "OutputLabel": "384K",
+        "MaxOutputTokens": 393216,
+        "Modalities": "text,image",
+        "Checked": "2026-12-14"
+      },
+      {
+        "ID": "deepseek-v4-pro",
+        "Status": "active",
+        "SourceURL": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+        "Evidence": "official-doc",
+        "ContextLabel": "1M",
+        "OutputLabel": "384K",
+        "MaxOutputTokens": 393216,
+        "Modalities": "text",
+        "Checked": "2026-12-14"
+      }
+    ],
+    "Aliases": []
+  },
+  "qwen-api": {
+    "Models": [],
+    "Aliases": []
+  },
+  "qwen-plan": {
+    "Models": [],
+    "Aliases": []
+  },
+  "qwen-global": {
+    "Models": [],
+    "Aliases": []
+  },
+  "qwen-token-sg": {
+    "Models": [],
+    "Aliases": []
+  },
+  "ark-api": {
+    "Models": [],
+    "Aliases": []
+  },
+  "ark-coding-team": {
+    "Models": [
+      {
+        "ID": "ark-code-latest",
+        "Status": "alias",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/coding-plan-enterprise-ai-claude-code?lang=zh",
+        "Evidence": "configured-default",
+        "ContextLabel": "dynamic",
+        "OutputLabel": "dynamic"
+      }
+    ],
+    "Aliases": []
+  },
+  "ark-agent": {
+    "Models": [
+      {
+        "ID": "ark-code-latest",
+        "Status": "alias",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/agent-plan-personal-claude-code?lang=zh",
+        "Evidence": "configured-default",
+        "ContextLabel": "dynamic",
+        "OutputLabel": "dynamic"
+      }
+    ],
+    "Aliases": []
+  },
+  "ark-agent-team": {
+    "Models": [
+      {
+        "ID": "ark-code-latest",
+        "Status": "alias",
+        "SourceURL": "https://docs.volcengine.com/docs/ark/agent-plan-enterprise-claude-code?lang=zh",
+        "Evidence": "configured-default",
+        "ContextLabel": "dynamic",
+        "OutputLabel": "dynamic"
+      }
+    ],
+    "Aliases": []
+  },
+  "openrouter": {
+    "Models": [],
+    "Aliases": []
+  },
+  "custom": {
+    "Models": [],
+    "Aliases": []
+  },
+  "mimo-plan": {
+    "Models": [
+      {
+        "ID": "mimo-v2.6-pro",
+        "Status": "unverified",
+        "SourceURL": "https://mimo.mi.com/docs/en-US/quick-start/faq/api-integration",
+        "Evidence": "configured-default",
+        "ContextLabel": "unknown",
+        "OutputLabel": "unknown"
+      }
+    ],
+    "Aliases": []
+  },
+  "glm-cn-api": {
+    "Models": [
+      {
+        "ID": "glm-5.3-flash",
+        "Status": "unverified",
+        "SourceURL": "https://zcode.z.ai/cn/docs/configuration",
+        "Evidence": "prior-model-reference",
+        "ContextLabel": "1M (reference)",
+        "OutputLabel": "128K (reference)",
+        "Eligibility": "Exact plan limits not revalidated"
+      },
+      {
+        "ID": "glm-5.4",
+        "Status": "unverified",
+        "SourceURL": "https://zcode.z.ai/cn/docs/configuration",
+        "Evidence": "prior-model-reference",
+        "ContextLabel": "1M (reference)",
+        "OutputLabel": "128K (reference)",
+        "Eligibility": "Exact plan limits not revalidated"
+      }
+    ],
+    "Aliases": []
+  },
+  "glm-global-api": {
+    "Models": [
+      {
+        "ID": "glm-5.3-flash",
+        "Status": "unverified",
+        "SourceURL": "https://docs.z.ai/devpack/tool/claude",
+        "Evidence": "prior-model-reference",
+        "ContextLabel": "1M (reference)",
+        "OutputLabel": "128K (reference)",
+        "Eligibility": "Exact plan limits not revalidated"
+      },
+      {
+        "ID": "glm-5.4",
+        "Status": "unverified",
+        "SourceURL": "https://docs.z.ai/devpack/tool/claude",
+        "Evidence": "prior-model-reference",
+        "ContextLabel": "1M (reference)",
+        "OutputLabel": "128K (reference)",
+        "Eligibility": "Exact plan limits not revalidated"
+      }
+    ],
+    "Aliases": []
+  },
+  "minimax-cn-api": {
+    "Models": [
+      {
+        "ID": "MiniMax-M4",
+        "Status": "unverified",
+        "SourceURL": "https://platform.minimax.cn/docs/m-plan/claude-code",
+        "Evidence": "prior-model-reference",
+        "ContextLabel": "1M (reference)",
+        "OutputLabel": "256K (reference)",
+        "Eligibility": "Exact plan limits not revalidated"
+      }
+    ],
+    "Aliases": []
+  },
+  "minimax-global-api": {
+    "Models": [
+      {
+        "ID": "MiniMax-M4",
+        "Status": "unverified",
+        "SourceURL": "https://platform.minimax.io/docs/m-plan/claude-code",
+        "Evidence": "prior-model-reference",
+        "ContextLabel": "1M (reference)",
+        "OutputLabel": "256K (reference)",
+        "Eligibility": "Exact plan limits not revalidated"
+      }
+    ],
+    "Aliases": []
+  },
+  "qwen-api-sg": {
+    "Models": [],
+    "Aliases": []
+  }
+}

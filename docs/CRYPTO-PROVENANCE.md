@@ -1,0 +1,3 @@
+# Cryptographic dependency provenance
+
+The release baseline uses the standard, unmodified upstream Go module vendor tree for `golang.org/x/crypto v0.61.0` (Argon2id, BLAKE2b) and `golang.org/x/sys v0.51.0` on applicable targets. Go 1.27.5 standard library provides AES-GCM and other primitives. The committed go.sum, exact vendor hashes, approved target module sets, separate toolchain vendor inventory and notice hashes are in `tools/release-policy.json`. CI reproduces the vendor tree using checksum-verified module acquisition and compares bytes. Upstream BSD-3-Clause licenses and PATENTS are retained in `licenses/`. No upstream algorithm modification. Any version change requires provenance, license and security review. See docs/LICENSE-COMPLIANCE.md.

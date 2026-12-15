@@ -1,0 +1,210 @@
+{
+  "ark-coding": {
+    "doubao-seed-evolving": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    },
+    "doubao-seed-2.1-pro": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    },
+    "doubao-seed-2.1-lite": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    },
+    "doubao-seed-2.0-mini": {
+      "default_context": 0,
+      "local_ceiling": 256000,
+      "extended_context": 0,
+      "recommended_compact": 256000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 0,
+      "matched_pair": false
+    },
+    "glm-5.4": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    },
+    "glm-5.3-flash": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    },
+    "glm-5.3": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    },
+    "deepseek-v4.1-flash": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    },
+    "deepseek-v4.1-flash-economy": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    },
+    "deepseek-v4-flash": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    },
+    "deepseek-v4-pro": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    },
+    "kimi-k3.1-pro": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    },
+    "kimi-k2.8-preview": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    }
+  },
+  "kimi-code": {
+    "k3.1-pro": {
+      "default_context": 262144,
+      "local_ceiling": 1048576,
+      "extended_context": 1048576,
+      "recommended_compact": 1048576,
+      "source": "https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html",
+      "eligibility_required": true,
+      "reviewed": "2026-12-14",
+      "extended_above": 0,
+      "matched_pair": true
+    }
+  },
+  "mimo-api": {
+    "mimo-v2.6-pro": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://mimo.mi.com/docs/integration/claudecode",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    }
+  },
+  "mimo-plan-cn": {
+    "mimo-v2.6-pro": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 1000000,
+      "source": "https://mimo.mi.com/docs/zh-CN/tokenplan/integration/claudecode",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    }
+  },
+  "deepseek": {
+    "deepseek-flash": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 786432,
+      "source": "https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    },
+    "deepseek-v4-pro": {
+      "default_context": 0,
+      "local_ceiling": 1000000,
+      "extended_context": 1000000,
+      "recommended_compact": 786432,
+      "source": "https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/",
+      "eligibility_required": false,
+      "reviewed": "2026-12-14",
+      "extended_above": 200000,
+      "matched_pair": false
+    }
+  }
+}

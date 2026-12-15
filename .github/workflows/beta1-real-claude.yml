@@ -1,0 +1,77 @@
+name: Beta.1 real Claude executable check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta1-real-claude-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  real:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      GOTOOLCHAIN: local
+      GOFLAGS: -mod=vendor
+      GOPROXY: 'off'
+      GOWORK: 'off'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          check-latest: false
+          cache: false
+      - name: Pinned public npm binary and offline version check
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp="$(mktemp -d "$RUNNER_TEMP/claude-acquisition.XXXXXX")"
+          home="$(sudo -n mktemp -d /home/mdlgo-real.XXXXXX)"
+          trap 'rm -rf -- "$tmp"; sudo -n rm -rf -- "$home"' EXIT
+          mkdir "$tmp/npm-home"
+          : > "$tmp/npm-user.conf"
+          : > "$tmp/npm-global.conf"
+          (
+            cd "$tmp"
+            env -i HOME="$tmp/npm-home" PATH="$PATH" npm_config_userconfig="$tmp/npm-user.conf" npm_config_globalconfig="$tmp/npm-global.conf" npm_config_registry=https://registry.npmjs.org npm_config_ignore_scripts=true npm pack --ignore-scripts --json @anthropic-ai/claude-code-linux-x64@2.1.346 > pack.json
+            python3 - <<'PY'
+          import base64, hashlib, json, pathlib, tarfile, shutil
+          meta=json.loads(pathlib.Path("pack.json").read_text())
+          assert len(meta)==1 and meta[0]["name"]=="@anthropic-ai/claude-code-linux-x64" and meta[0]["version"]=="2.1.346"
+          p=pathlib.Path(meta[0]["filename"])
+          assert p.name==str(p) and p.is_file()
+          with p.open("rb") as f:
+              actual="sha512-"+base64.b64encode(hashlib.file_digest(f,"sha512").digest()).decode("ascii")
+          assert actual==meta[0]["integrity"], "npm tarball integrity mismatch"
+          print("npm integrity:",actual)
+          with tarfile.open(p,"r:gz") as t:
+              pkg=json.load(t.extractfile("package/package.json"))
+              assert pkg["name"]=="@anthropic-ai/claude-code-linux-x64" and pkg["version"]=="2.1.346"
+              files=[m for m in t.getmembers() if m.isfile() and m.name.startswith("package/") and pathlib.PurePosixPath(m.name).name=="claude"]
+              assert len(files)==1 and 0<files[0].size<512*1024*1024
+              with t.extractfile(files[0]) as src, open("claude","xb") as dst:
+                  shutil.copyfileobj(src,dst)
+          with open("claude","rb") as f:
+              assert f.read(4)==b"\x7fELF"
+              f.seek(0)
+              print("binary SHA256:",hashlib.file_digest(f,"sha256").hexdigest())
+          PY
+          )
+          go test -c -o "$tmp/mdlgo-tests" .
+          sudo -n chown nobody:nogroup "$home"
+          sudo -n chmod 0700 "$home"
+          sudo -n install -d -m 0700 -o nobody -g nogroup "$home/bin"
+          sudo -n install -m 0755 -o nobody -g nogroup "$tmp/claude" "$home/bin/claude"
+          sudo -n install -m 0755 -o nobody -g nogroup "$tmp/mdlgo-tests" "$home/bin/mdlgo-tests"
+          sudo -n unshare --net runuser -u nobody -- env -i HOME="$home" PATH="$home/bin:/usr/bin:/bin" LANG=C.UTF-8 MDLGO_CI_REAL_CLAUDE=2.1.346 MDLGO_NO_UPDATE_CHECK=1 MDLGO_NO_MODEL_CHECK=1 "$home/bin/mdlgo-tests" -test.run '^TestRealClaudeExecutable$' -test.v
+          echo 'PASS real executable/version reader in isolated network; no interactive launch, login, credentials or inference'

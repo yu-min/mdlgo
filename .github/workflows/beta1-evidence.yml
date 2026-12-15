@@ -1,0 +1,229 @@
+name: Beta.1 Linux acceptance evidence
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta1-evidence-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GOTOOLCHAIN: local
+      GOWORK: 'off'
+      GOFLAGS: -mod=vendor
+      GOPROXY: 'off'
+      GOSUMDB: sum.golang.org
+      GOPRIVATE: ''
+      GONOSUMDB: ''
+      GONOPROXY: ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          check-latest: false
+          cache: false
+      - name: Reproduce committed standard vendor with checksum database
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch="$RUNNER_TEMP/vendor-reproduction"
+          mkdir "$scratch"
+          git archive HEAD | tar -x -C "$scratch"
+          (
+            cd "$scratch"
+            export GOFLAGS=-mod=mod GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org
+            go mod download
+            go mod verify
+            go mod tidy
+            go mod vendor
+          )
+          diff -u go.mod "$scratch/go.mod"
+          diff -u go.sum "$scratch/go.sum"
+          diff -qr vendor "$scratch/vendor"
+          echo 'PASS: standard vendor reproduced byte-for-byte'
+      - name: Go formatting (independent check)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          changed="$(gofmt -l ./*.go)"
+          if [ -n "$changed" ]; then
+            printf '%s\n' "$changed"
+            gofmt -d ./*.go
+            exit 1
+          fi
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: go test -count=1 -v ./...
+      - name: Race detector
+        if: ${{ !cancelled() }}
+        run: go test -race -count=1 ./...
+      - name: Go vet
+        if: ${{ !cancelled() }}
+        run: go vet ./...
+      - name: Three language catalog check
+        if: ${{ !cancelled() }}
+        run: python3 tools/catalog_docs.py --check
+      - name: Compliance regression tests
+        if: ${{ !cancelled() }}
+        run: python3 tools/test_compliance.py
+      - name: Exact dependency compliance and four target SBOM
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/compliance.py check
+          python3 tools/compliance.py sbom --dir "$RUNNER_TEMP/mdlgo-sbom"
+          python3 - "$RUNNER_TEMP/mdlgo-sbom" <<'PY'
+          import json, pathlib, sys
+          files = sorted(pathlib.Path(sys.argv[1]).glob("*.spdx.json"))
+          assert len(files) == 4
+          for p in files:
+              d=json.loads(p.read_text())
+              ids=[x['SPDXID'] for x in d['packages']]
+              assert len(ids)==len(set(ids))
+              assert all(x['relatedSpdxElement'] in ids for x in d['relationships'])
+              print(p.name, [(x['name'], x['versionInfo']) for x in d['packages']])
+          PY
+      - name: Build four target binaries (cross compilation, not native acceptance)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/mdlgo-release-test"
+          mkdir -m 0755 "$out"
+          cp install.sh "$out/"
+          for os in linux darwin; do
+            for arch in amd64 arm64; do
+              GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 go build -buildvcs=true -trimpath -ldflags='-s -w' -o "$out/mdlgo-$os-$arch" .
+              go version -m "$out/mdlgo-$os-$arch"
+            done
+          done
+          (cd "$out"; sha256sum mdlgo-* > SHA256SUMS; sha256sum -c SHA256SUMS)
+      - name: Public metadata source audit (no credentials or inference)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          home="$(mktemp -d)"
+          trap 'rm -rf -- "$home"' EXIT
+          env -i HOME="$home" PATH=/usr/bin:/bin LANG=C.UTF-8 "$RUNNER_TEMP/mdlgo-release-test/mdlgo-linux-amd64" models sources
+      - name: Diagnose three previously failing public sources
+        if: ${{ !cancelled() }}
+        timeout-minutes: 2
+        shell: bash
+        run: MDLGO_CI_PUBLIC_DIAGNOSTICS=1 go test -count=1 -run '^TestLivePublicSourceShapes$' -v .
+      - name: Isolated mock CLI, signature and installer regression
+        if: ${{ !cancelled() }}
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -c 'import pexpect'
+          tmp="$(mktemp -d /tmp/mdlgo-ci.XXXXXX)"
+          trap 'sudo -n rm -rf -- "$tmp"' EXIT
+          chmod 755 "$tmp"
+          mkdir -m 0755 "$tmp/home" "$tmp/release"
+          cp "$RUNNER_TEMP/mdlgo-release-test/"* "$tmp/release/"
+          run_isolated() {
+            sudo -n unshare --net env -i HOME="$tmp/home" PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 "$@"
+          }
+          result=0
+          run_isolated "$GITHUB_WORKSPACE/docs/test-cli.py" "$tmp/release/mdlgo-linux-amd64" || result=1
+          run_isolated "$GITHUB_WORKSPACE/docs/test-signed-catalog.py" "$tmp/release/mdlgo-linux-amd64" || result=1
+          run_isolated "$GITHUB_WORKSPACE/docs/test-installer.py" "$tmp/release" || result=1
+          exit "$result"
+      - name: Install pinned vulnerability scanner
+        if: ${{ !cancelled() }}
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/scanner"
+          GOFLAGS=-mod=mod GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org GOBIN="$RUNNER_TEMP/scanner" go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          go version -m "$RUNNER_TEMP/scanner/govulncheck"
+      - name: Source vulnerability scan
+        if: ${{ !cancelled() }}
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          GOVULNDB=https://vuln.go.dev "$RUNNER_TEMP/scanner/govulncheck" -show verbose ./...
+      - name: Four target binary vulnerability and automated dependency gate
+        if: ${{ !cancelled() }}
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/scanner:$PATH"
+          python3 tools/compliance.py gate --dir "$RUNNER_TEMP/mdlgo-release-test"
+          echo 'Automated dependency gate only; no release authorization, real Claude Code or native macOS/arm64 certification.'
+
+      - name: Package the same accepted binaries and current SBOM (candidate only)
+        if: ${{ success() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/mdlgo-release-test"
+          sbom="$RUNNER_TEMP/mdlgo-sbom"
+          bundle="$RUNNER_TEMP/mdlgo-beta1-bundle"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git status --porcelain)" = ""
+          test "$(env -i HOME="$RUNNER_TEMP" PATH=/usr/bin:/bin "$out/mdlgo-linux-amd64" version)" = "0.1.0-beta.1"
+          for os in linux darwin; do
+            for arch in amd64 arm64; do
+              info="$(go version -m "$out/mdlgo-$os-$arch")"
+              grep -F "vcs.revision=$GITHUB_SHA" <<< "$info"
+              grep -F 'vcs.modified=false' <<< "$info"
+            done
+          done
+          (cd "$out"; sha256sum -c SHA256SUMS)
+          mkdir -m 0755 "$bundle"
+          cp "$out"/mdlgo-* "$out"/SHA256SUMS "$out"/install.sh "$bundle/"
+          chmod 0755 "$bundle/install.sh" "$bundle"/mdlgo-*
+          cp -r "$sbom" "$bundle/sbom"
+          cp -r licenses "$bundle/licenses"
+          cp LICENSE NOTICE THIRD_PARTY_NOTICES.md SECURITY.md README.md README.zh-TW.md README.zh-CN.md "$bundle/"
+          cp docs/RELEASE-NOTES.md docs/BETA1-ACCEPTANCE.md docs/BETA1-RELEASE-ENGINEERING.md "$bundle/"
+          python3 - "$bundle" <<'PY'
+          import json, pathlib, sys
+          root=pathlib.Path(sys.argv[1])
+          files=sorted((root/"sbom").glob("*.spdx.json"))
+          assert len(files)==4
+          for p in files:
+              d=json.loads(p.read_text())
+              app=next(x for x in d["packages"] if x["SPDXID"]=="SPDXRef-Application")
+              assert app["versionInfo"]=="0.1.0-beta.1"
+              assert app["licenseConcluded"]=="Apache-2.0"
+              go=next(x for x in d["packages"] if x["SPDXID"]=="SPDXRef-Go")
+              assert go["versionInfo"]=="1.27.5"
+          PY
+          printf 'candidate=0.1.0-beta.1\nsource_commit=%s\nworkflow_run=%s\nrun_attempt=%s\nstatus=Linux acceptance passed; independent workflows and owner review required\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$bundle/BUILD-PROVENANCE.txt"
+          (cd "$bundle"; find . -type f ! -name BUNDLE-SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > BUNDLE-SHA256SUMS; sha256sum -c BUNDLE-SHA256SUMS)
+          tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/mdlgo-0.1.0-beta.1-candidate.tar.gz" mdlgo-beta1-bundle
+          (cd "$RUNNER_TEMP"; sha256sum mdlgo-0.1.0-beta.1-candidate.tar.gz > mdlgo-0.1.0-beta.1-candidate.tar.gz.sha256)
+      - name: Retain candidate artifact (not a release)
+        if: ${{ success() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mdlgo-beta1-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/mdlgo-0.1.0-beta.1-candidate.tar.gz
+            ${{ runner.temp }}/mdlgo-0.1.0-beta.1-candidate.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

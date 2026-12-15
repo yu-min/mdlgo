@@ -1,0 +1,174 @@
+name: Beta.1 security hardening
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta1-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hardening:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GOTOOLCHAIN: local
+      GOFLAGS: -mod=vendor
+      GOWORK: 'off'
+      GOPROXY: 'off'
+      GOSUMDB: sum.golang.org
+      GOPRIVATE: ''
+      GONOSUMDB: ''
+      GONOPROXY: ''
+      GOTELEMETRY: 'off'
+      MDLGO_NO_UPDATE_CHECK: '1'
+      MDLGO_NO_MODEL_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          check-latest: false
+          cache: false
+      - name: Check whitespace and changed Go formatting
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            git diff --check HEAD^ HEAD
+          else
+            # Initial public root has no parent. Upstream license/vendor bytes
+            # are reviewed separately and must not be reformatted.
+            git diff-tree --root --check -r HEAD -- . ':(exclude)vendor' ':(exclude)licenses'
+          fi
+          files="$(gofmt -l ./*.go)"
+          if [ -n "$files" ]; then
+            printf '%s\n' "$files"
+            gofmt -d ./*.go
+            exit 1
+          fi
+      - name: Unit and adversarial regression
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          go test -count=1 ./...
+          go vet ./...
+          python3 tools/compliance.py check
+      - name: Race detector
+        if: ${{ !cancelled() }}
+        run: go test -race -count=1 ./...
+      - name: Acquire pinned development-only scanners
+        if: ${{ !cancelled() }}
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mdlgo-scanners"
+          mkdir -m 0700 -p "$root/bin" "$root/home" "$root/gopath" "$root/cache"
+          status=0
+          for spec in github.com/securego/gosec/v2/cmd/gosec@v2.30.0 honnef.co/go/tools/cmd/staticcheck@v0.8.2 github.com/zricethezav/gitleaks/v8@v8.30.1; do
+            env -i HOME="$root/home" PATH="$PATH" GOROOT="$(go env GOROOT)" GOPATH="$root/gopath" GOBIN="$root/bin" GOCACHE="$root/cache" GOFLAGS=-mod=mod GOTOOLCHAIN=local GOWORK=off GOTELEMETRY=off GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org go install "$spec" || status=1
+          done
+          for f in "$root/bin/"*; do
+            if [ -f "$f" ]; then go version -m "$f" | head -n 8; fi
+          done
+          exit "$status"
+      - name: Gosec SAST (offline, no AI, no raw source snippets in logs)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mdlgo-scanners"
+          test -x "$root/bin/gosec"
+          umask 077
+          result=0
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" env -i HOME="$root/home" PATH="$root/bin:$PATH" GOROOT="$(go env GOROOT)" GOPATH="$root/gopath" GOCACHE="$root/cache" GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local GOWORK=off GOTELEMETRY=off "$root/bin/gosec" -fmt=json -out="$root/gosec.json" ./... > "$root/gosec.log" 2>&1 || result=$?
+          python3 tools/review_sast.py "$root/gosec.json" "$result"
+      - name: Staticcheck (offline)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mdlgo-scanners"
+          test -x "$root/bin/staticcheck"
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" env -i HOME="$root/home" PATH="$root/bin:$PATH" GOROOT="$(go env GOROOT)" GOPATH="$root/gopath" GOCACHE="$root/cache" GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local GOWORK=off GOTELEMETRY=off "$root/bin/staticcheck" ./...
+      - name: Gitleaks tracked tree and fetched history (fully redacted)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          root="$RUNNER_TEMP/mdlgo-scanners"
+          test -x "$root/bin/gitleaks"
+          test "$(git rev-parse --is-shallow-repository)" = false
+          printf 'Fetched commit count: '
+          git rev-list --all --count
+          mkdir -p "$root/tracked"
+          git archive HEAD | tar -x -C "$root/tracked"
+          result=0
+          for mode in dir git; do
+            args=("$mode" --redact=100 --no-banner --log-level=error --report-format=json --report-path="$root/leaks-$mode.json")
+            if [ "$mode" = dir ]; then args+=("$root/tracked"); else args+=(--log-opts=--all .); fi
+            rc=0
+            sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" env -i HOME="$root/home" PATH="$root/bin:$PATH" GIT_CONFIG_NOSYSTEM=1 "$root/bin/gitleaks" "${args[@]}" > "$root/leaks-$mode.log" 2>&1 || rc=$?
+            python3 - "$root/leaks-$mode.json" "$mode" "$rc" <<'PY' || result=1
+          import collections, json, pathlib, sys
+          p=pathlib.Path(sys.argv[1])
+          if not p.is_file():
+              raise SystemExit("gitleaks report missing; scan not verified")
+          data=json.loads(p.read_text()) or []
+          print("Gitleaks",sys.argv[2],"findings:",len(data),"rule counts:",dict(collections.Counter(x.get("RuleID") for x in data)),"exit:",sys.argv[3])
+          # No Secret, Match, author, email, raw line, or report attachment.
+          for x in data:
+              print("finding:",x.get("RuleID"),x.get("File"),x.get("StartLine"),str(x.get("Commit") or "")[:12])
+          if data or int(sys.argv[3]): raise SystemExit(1)
+          PY
+          done
+          exit "$result"
+      - name: Bounded offline fuzz campaigns
+        if: ${{ !cancelled() }}
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          result=0
+          for target in FuzzUniqueJSON FuzzEndpointPolicy FuzzPublicMetadataPolicy FuzzAnthropicStatusParser; do
+            printf '\n=== %s ===\n' "$target"
+            go test -run '^$' -fuzz "^$target$" -fuzztime=15s -parallel=2 . || result=1
+          done
+          exit "$result"
+      - name: Isolated CLI security regression
+        if: ${{ !cancelled() }}
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d /tmp/mdlgo-security.XXXXXX)"
+          trap 'sudo -n rm -rf -- "$tmp"' EXIT
+          chmod 755 "$tmp"
+          mkdir -m 0755 "$tmp/home"
+          CGO_ENABLED=0 go build -trimpath -o "$tmp/mdlgo" .
+          chmod 755 "$tmp/mdlgo"
+          sudo -n unshare --net env -i HOME="$tmp/home" PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 "$GITHUB_WORKSPACE/docs/test-cli.py" "$tmp/mdlgo"
+      - name: Remove temporary scanner and raw reports
+        if: ${{ always() }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mdlgo-scanners"
+          if [ -d "$root" ]; then
+            chmod -R u+w "$root"
+            rm -rf -- "$root"
+          fi
+          test ! -e "$root"

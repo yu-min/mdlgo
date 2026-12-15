@@ -1,0 +1,107 @@
+{
+  "official": {},
+  "anthropic-api": {},
+  "glm-cn": {
+    "model": "glm-5.4[1m]",
+    "context": 1000000,
+    "roles": {
+      "haiku": "glm-5.3-flash[1m]"
+    },
+    "compact": 512000
+  },
+  "glm-global": {
+    "model": "glm-5.4[1m]",
+    "context": 1000000,
+    "roles": {
+      "haiku": "glm-5.3-flash[1m]"
+    },
+    "timeout_ms": 3000000,
+    "full_prompt": true,
+    "compact": 1000000
+  },
+  "minimax-cn": {
+    "model": "MiniMax-M4[1m]",
+    "compact": 524288,
+    "effort": "max"
+  },
+  "minimax-global": {
+    "model": "MiniMax-M4[1m]",
+    "compact": 524288,
+    "effort": "max"
+  },
+  "kimi-api": {
+    "model": "kimi-k3.1-pro[1m]",
+    "compact": 1000000,
+    "effort": "max"
+  },
+  "kimi-code": {
+    "model": "k3.1-pro",
+    "context": 262144,
+    "effort": "high"
+  },
+  "mimo-api": {
+    "model": "mimo-v2.6-pro"
+  },
+  "mimo-plan-cn": {
+    "model": "mimo-v2.6-pro"
+  },
+  "deepseek": {
+    "model": "deepseek-flash[1m]",
+    "compact": 786432,
+    "effort": "max",
+    "roles": {
+      "haiku": "deepseek-flash",
+      "subagent": "deepseek-flash"
+    }
+  },
+  "qwen-api": {},
+  "qwen-plan": {},
+  "qwen-global": {},
+  "qwen-token-sg": {},
+  "ark-api": {},
+  "ark-coding": {
+    "model": "ark-code-latest"
+  },
+  "ark-coding-team": {
+    "model": "ark-code-latest"
+  },
+  "ark-agent": {
+    "model": "ark-code-latest"
+  },
+  "ark-agent-team": {
+    "model": "ark-code-latest"
+  },
+  "openrouter": {},
+  "custom": {},
+  "mimo-plan": {
+    "model": "mimo-v2.6-pro"
+  },
+  "glm-cn-api": {
+    "model": "glm-5.4[1m]",
+    "context": 1000000,
+    "roles": {
+      "haiku": "glm-5.3-flash[1m]"
+    }
+  },
+  "glm-global-api": {
+    "model": "glm-5.4[1m]",
+    "context": 1000000,
+    "roles": {
+      "haiku": "glm-5.3-flash[1m]"
+    },
+    "timeout_ms": 3000000,
+    "full_prompt": true,
+    "compact": 1000000
+  },
+  "minimax-cn-api": {
+    "model": "MiniMax-M4[1m]",
+    "compact": 524288,
+    "effort": "max"
+  },
+  "minimax-global-api": {
+    "model": "MiniMax-M4[1m]",
+    "compact": 524288,
+    "effort": "max"
+  },
+  "qwen-api-sg": {}
+}

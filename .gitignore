@@ -1,0 +1,45 @@
+# Build outputs and temporary files
+/mdlgo
+/mdlgo.exe
+/mdlgo-linux-*
+/mdlgo-darwin-*
+/dist/
+/build/
+/out/
+*.test
+*.prof
+coverage.out
+*.zip
+*.tar.gz
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local agent configuration, credentials and signing keys
+.claude/
+.claude.json
+.codex/
+.mdlgo/
+.config/mdlgo/
+.local/share/mdlgo/
+.env
+.env.*
+!.env.example
+vault/
+credentials.json
+secrets.json
+profiles.json
+*.key
+*.pem
+*.p12
+*.pfx
+*.seed
+id_rsa*
+id_ed25519*
+
+# Private runtime state and local security reports
+*.enc
+/.config/
+/.local/
+/security-reports/
+/.gitleaks-report.json

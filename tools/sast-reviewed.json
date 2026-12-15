@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "scanner": "gosec v2.30.0",
+  "review": "2026-12-15",
+  "scope": "Development-branch first-party review, not independent security certification. Exact file, line, rule and Git blob identity. Findings still visible; stale entries reported. Release-engineering rebind: main.go differs only in the version constant on line 30; all five reviewed locations, rules and rationales unchanged. New full SAST required.",
+  "findings": [
+    {
+      "file": "main.go",
+      "line": 344,
+      "rule": "G304",
+      "blob": "85acb7aa099bbb9f97356e095b6a75d4fd23694c",
+      "rationale": "Internal owner-only Vault/profile read; fixed root and validated IDs; O_NOFOLLOW, O_NONBLOCK, post-open regular-file/owner/mode/link checks."
+    },
+    {
+      "file": "main.go",
+      "line": 802,
+      "rule": "G304",
+      "blob": "85acb7aa099bbb9f97356e095b6a75d4fd23694c",
+      "rationale": "Fixed Claude state path for explicit onboarding/read-only preflight; O_NOFOLLOW and O_NONBLOCK; checks opened descriptor type, owner, mode and link count; no arbitrary file disclosure."
+    },
+    {
+      "file": "main.go",
+      "line": 974,
+      "rule": "G304",
+      "blob": "85acb7aa099bbb9f97356e095b6a75d4fd23694c",
+      "rationale": "Read-only local settings preflight; derived .claude settings paths; O_NOFOLLOW, opened descriptor identity/type/owner/mode/link checks; no settings content emitted."
+    },
+    {
+      "file": "platform_linux.go",
+      "line": 29,
+      "rule": "G304",
+      "blob": "c63b995c5d91b84374b2ced72da12e1633689c61",
+      "rationale": "Linux process-presence guard for explicit onboarding only; numeric PID under /proc, owner checked; reads comm, no session inspection."
+    },
+    {
+      "file": "platform_linux.go",
+      "line": 33,
+      "rule": "G304",
+      "blob": "c63b995c5d91b84374b2ced72da12e1633689c61",
+      "rationale": "Same /proc numeric-PID owner-scoped guard; checks executable identity from argv only, never emits command line. Process races remain best effort."
+    },
+    {
+      "file": "catalog_signed.go",
+      "line": 139,
+      "rule": "G703",
+      "blob": "413c7a81c4a0eaa66caccb719897f9fec969d316",
+      "rationale": "User explicitly selects the offline signed metadata input file, not a remote or untrusted server request. Read-only, regular-file and bounded read, NOFOLLOW final component, strict schema and signature/fingerprint verification. User-selected ancestor symlinks are not a confinement promise."
+    },
+    {
+      "file": "catalog_signed.go",
+      "line": 139,
+      "rule": "G304",
+      "blob": "413c7a81c4a0eaa66caccb719897f9fec969d316",
+      "rationale": "Same explicit offline operator-selected metadata file; no write, secret unlock or arbitrary-path API. Final component NOFOLLOW; bounded read, verification required."
+    },
+    {
+      "file": "main.go",
+      "line": 1270,
+      "rule": "G702",
+      "blob": "85acb7aa099bbb9f97356e095b6a75d4fd23694c",
+      "rationale": "Intentional launcher handoff to Claude Code, no shell. safeClaude resolves executable and checks regular/executable owner/mode and parent directories; validated arguments, sanitized env, final recheck after prompt. Same-UID changes remain outside guarantee."
+    },
+    {
+      "file": "main.go",
+      "line": 1270,
+      "rule": "G204",
+      "blob": "85acb7aa099bbb9f97356e095b6a75d4fd23694c",
+      "rationale": "Intentional syscall.Exec (not shell interpolation), exact resolved executable, explicit allowed Claude flags, sanitized environment and final identity recheck. Claude itself is trusted by user; no runtime sandbox."
+    },
+    {
+      "file": "terminal.go",
+      "line": 14,
+      "rule": "G103",
+      "blob": "8f5ee0661a46a11805cf311a275544938666938f",
+      "rationale": "Platform-specific termios ioctl needs a pointer to a typed syscall.Termios; no arbitrary pointer arithmetic or remote input. Kernel ABI call, original terminal state restored best effort."
+    }
+  ]
+}

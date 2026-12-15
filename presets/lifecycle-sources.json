@@ -1,0 +1,274 @@
+{
+  "official": [
+    {
+      "ID": "anthropic-model-status",
+      "URL": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "Kind": "anthropic"
+    }
+  ],
+  "anthropic-api": [
+    {
+      "ID": "anthropic-model-status",
+      "URL": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "Kind": "anthropic"
+    }
+  ],
+  "glm-cn": [
+    {
+      "ID": "glm-cn-catalog",
+      "URL": "https://docs.bigmodel.cn/cn/coding-plan/overview.md",
+      "Kind": "glm-plan"
+    }
+  ],
+  "glm-global": [
+    {
+      "ID": "glm-global-catalog",
+      "URL": "https://docs.z.ai/devpack/overview.md",
+      "Kind": "glm-plan"
+    },
+    {
+      "ID": "glm-global-releases",
+      "URL": "https://docs.z.ai/release-notes/new-released.md",
+      "Kind": "document"
+    }
+  ],
+  "minimax-cn": [
+    {
+      "ID": "minimax-cn-recommended",
+      "URL": "https://platform.minimax.cn/docs/m-plan/claude-code.md",
+      "Kind": "minimax-plan"
+    }
+  ],
+  "minimax-global": [
+    {
+      "ID": "minimax-global-recommended",
+      "URL": "https://platform.minimax.io/docs/m-plan/claude-code.md",
+      "Kind": "minimax-plan"
+    }
+  ],
+  "kimi-api": [
+    {
+      "ID": "kimi-api-catalog",
+      "URL": "https://platform.kimi.ai/docs/models.md",
+      "Kind": "kimi-inventory"
+    },
+    {
+      "ID": "kimi-api-messages",
+      "URL": "https://platform.kimi.ai/docs/api/messages.md",
+      "Kind": "kimi-messages"
+    }
+  ],
+  "kimi-code": [
+    {
+      "ID": "kimi-code-catalog",
+      "URL": "https://www.kimi.com/code/docs/kimi-code/models.html",
+      "Kind": "kimi"
+    },
+    {
+      "ID": "kimi-code-notices",
+      "URL": "https://www.kimi.com/code/docs/en/kimi-code/whats-new.html",
+      "Kind": "document"
+    }
+  ],
+  "mimo-api": [
+    {
+      "ID": "mimo-api-catalog",
+      "URL": "https://mimo.mi.com/docs/zh-CN/quick-start/summary/model",
+      "Kind": "mimo-api"
+    },
+    {
+      "ID": "mimo-api-retirements",
+      "URL": "https://mimo.mi.com/docs/zh-CN/updates/deprecate?lang=zh-CN",
+      "Kind": "mimo-retirement"
+    }
+  ],
+  "mimo-plan-cn": [
+    {
+      "ID": "mimo-token-catalog",
+      "URL": "https://mimo.mi.com/docs/zh-CN/quick-start/faq/token-plan/Plans&Pricing",
+      "Kind": "mimo-token"
+    },
+    {
+      "ID": "mimo-token-notices",
+      "URL": "https://mimo.mi.com/docs/en-US/updates/feature/platform",
+      "Kind": "document"
+    }
+  ],
+  "deepseek": [
+    {
+      "ID": "deepseek-notices",
+      "URL": "https://api-docs.deepseek.com/updates/",
+      "Kind": "document"
+    },
+    {
+      "ID": "deepseek-public-models",
+      "URL": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "Kind": "deepseek-featured"
+    }
+  ],
+  "qwen-api": [
+    {
+      "ID": "qwen-api-docs",
+      "URL": "https://www.alibabacloud.com/help/en/model-studio/base-url",
+      "Kind": "document"
+    },
+    {
+      "ID": "alibaba-announcements",
+      "URL": "https://www.alibabacloud.com/help/zh/model-studio/product-announcements",
+      "Kind": "document"
+    },
+    {
+      "ID": "qwen-api-messages",
+      "URL": "https://www.alibabacloud.com/help/en/model-studio/anthropic-api-messages",
+      "Kind": "qwen-api"
+    }
+  ],
+  "qwen-plan": [
+    {
+      "ID": "qwen-plan-catalog",
+      "URL": "https://www.alibabacloud.com/help/zh/model-studio/coding-plan",
+      "Kind": "qwen-plan"
+    },
+    {
+      "ID": "alibaba-announcements",
+      "URL": "https://www.alibabacloud.com/help/zh/model-studio/product-announcements",
+      "Kind": "document"
+    }
+  ],
+  "qwen-global": [
+    {
+      "ID": "qwen-global-catalog",
+      "URL": "https://www.alibabacloud.com/help/en/model-studio/coding-plan",
+      "Kind": "qwen-plan"
+    },
+    {
+      "ID": "alibaba-announcements",
+      "URL": "https://www.alibabacloud.com/help/zh/model-studio/product-announcements",
+      "Kind": "document"
+    }
+  ],
+  "qwen-token-sg": [
+    {
+      "ID": "qwen-token-sg-docs",
+      "URL": "https://www.alibabacloud.com/help/en/model-studio/base-url",
+      "Kind": "document"
+    },
+    {
+      "ID": "alibaba-announcements",
+      "URL": "https://www.alibabacloud.com/help/zh/model-studio/product-announcements",
+      "Kind": "document"
+    },
+    {
+      "ID": "qwen-token-personal",
+      "URL": "https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview",
+      "Kind": "qwen-token"
+    },
+    {
+      "ID": "qwen-token-team",
+      "URL": "https://www.alibabacloud.com/help/en/model-studio/token-plan-team-overview",
+      "Kind": "qwen-token"
+    }
+  ],
+  "ark-api": [
+    {
+      "ID": "ark-api-docs",
+      "URL": "https://docs.volcengine.com/docs/ark/ai-tools-claude-code?lang=zh",
+      "Kind": "document"
+    }
+  ],
+  "ark-coding": [
+    {
+      "ID": "ark-coding-catalog",
+      "URL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-plan-overview?lang=zh",
+      "Kind": "ark"
+    },
+    {
+      "ID": "ark-coding-notices",
+      "URL": "https://docs.volcengine.com/docs/ark/coding-plan-personal-model-deprecation?lang=zh",
+      "Kind": "retirement"
+    }
+  ],
+  "ark-coding-team": [
+    {
+      "ID": "ark-coding-team-catalog",
+      "URL": "https://docs.volcengine.com/docs/ark/coding-plan-enterprise-plan-overview?lang=zh",
+      "Kind": "ark"
+    }
+  ],
+  "ark-agent": [
+    {
+      "ID": "ark-agent-catalog",
+      "URL": "https://docs.volcengine.com/docs/ark/agent-plan-personal-plan-overview?lang=zh",
+      "Kind": "ark-agent"
+    },
+    {
+      "ID": "ark-agent-notices",
+      "URL": "https://docs.volcengine.com/docs/ark/agent-plan-personal-model-deprecation-announcement?lang=zh",
+      "Kind": "retirement"
+    }
+  ],
+  "ark-agent-team": [
+    {
+      "ID": "ark-agent-team-catalog",
+      "URL": "https://docs.volcengine.com/docs/ark/agent-plan-enterprise-plan-overview?lang=zh",
+      "Kind": "ark-agent"
+    },
+    {
+      "ID": "ark-agent-team-notices",
+      "URL": "https://docs.volcengine.com/docs/ark/agent-plan-enterprise-model-deprecation?lang=zh",
+      "Kind": "retirement"
+    }
+  ],
+  "openrouter": [
+    {
+      "ID": "openrouter-catalog",
+      "URL": "https://openrouter.ai/api/v1/models",
+      "Kind": "openrouter"
+    }
+  ],
+  "glm-cn-api": [
+    {
+      "ID": "glm-cn-api-featured",
+      "URL": "https://docs.bigmodel.cn/cn/guide/start/model-overview.md",
+      "Kind": "glm-featured"
+    }
+  ],
+  "glm-global-api": [
+    {
+      "ID": "glm-global-api-featured",
+      "URL": "https://docs.z.ai/guides/overview/overview.md",
+      "Kind": "glm-featured"
+    }
+  ],
+  "minimax-cn-api": [
+    {
+      "ID": "minimax-cn-api-catalog",
+      "URL": "https://platform.minimax.cn/docs/guides/models-intro.md",
+      "Kind": "minimax-api"
+    }
+  ],
+  "minimax-global-api": [
+    {
+      "ID": "minimax-global-api-catalog",
+      "URL": "https://platform.minimax.io/docs/guides/models-intro.md",
+      "Kind": "minimax-api"
+    }
+  ],
+  "qwen-api-sg": [
+    {
+      "ID": "qwen-api-sg-docs",
+      "URL": "https://www.alibabacloud.com/help/en/model-studio/base-url",
+      "Kind": "document"
+    },
+    {
+      "ID": "alibaba-announcements",
+      "URL": "https://www.alibabacloud.com/help/zh/model-studio/product-announcements",
+      "Kind": "document"
+    },
+    {
+      "ID": "qwen-api-sg-messages",
+      "URL": "https://www.alibabacloud.com/help/en/model-studio/anthropic-api-messages",
+      "Kind": "qwen-api"
+    }
+  ]
+}

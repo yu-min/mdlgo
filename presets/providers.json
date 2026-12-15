@@ -1,0 +1,222 @@
+[
+  {
+    "id": "official",
+    "provider": "Anthropic",
+    "plan": "subscription",
+    "auth": "native",
+    "source": "https://code.claude.com/docs/en/authentication"
+  },
+  {
+    "id": "anthropic-api",
+    "provider": "Anthropic",
+    "plan": "api",
+    "endpoint": "https://api.anthropic.com",
+    "auth": "api-key",
+    "source": "https://code.claude.com/docs/en/authentication"
+  },
+  {
+    "id": "glm-cn",
+    "provider": "GLM BigModel",
+    "plan": "coding",
+    "endpoint": "https://open.bigmodel.cn/api/anthropic",
+    "auth": "bearer",
+    "source": "https://zcode.z.ai/cn/docs/configuration"
+  },
+  {
+    "id": "glm-global",
+    "provider": "Z.ai",
+    "plan": "coding",
+    "endpoint": "https://api.z.ai/api/anthropic",
+    "auth": "bearer",
+    "source": "https://docs.z.ai/devpack/tool/claude"
+  },
+  {
+    "id": "minimax-cn",
+    "provider": "MiniMax",
+    "plan": "token",
+    "auth": "bearer",
+    "source": "https://platform.minimax.cn/docs/m-plan/claude-code",
+    "endpoint": "https://api.minimax.cn/anthropic"
+  },
+  {
+    "id": "minimax-global",
+    "provider": "MiniMax",
+    "plan": "token",
+    "endpoint": "https://api.minimax.io/anthropic",
+    "auth": "bearer",
+    "source": "https://platform.minimax.io/docs/m-plan/claude-code"
+  },
+  {
+    "id": "kimi-api",
+    "provider": "Moonshot",
+    "plan": "api",
+    "endpoint": "https://api.moonshot.ai/anthropic",
+    "auth": "bearer",
+    "source": "https://www.kimi.ai/resources/model-api"
+  },
+  {
+    "id": "kimi-code",
+    "provider": "Kimi",
+    "plan": "coding",
+    "endpoint": "https://api.kimi.ai/coding/",
+    "auth": "api-key",
+    "source": "https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html"
+  },
+  {
+    "id": "mimo-api",
+    "provider": "Xiaomi MiMo",
+    "plan": "api",
+    "endpoint": "https://api.xiaomimimo.com/anthropic",
+    "auth": "bearer",
+    "source": "https://mimo.mi.com/docs/en-US/tokenplan/integration/claudecode"
+  },
+  {
+    "id": "mimo-plan-cn",
+    "provider": "Xiaomi MiMo",
+    "plan": "token",
+    "auth": "bearer",
+    "source": "https://mimo.mi.com/docs/en-US/tokenplan/integration/claudecode",
+    "endpoint": "https://token-plan-cn.xiaomimimo.com/anthropic"
+  },
+  {
+    "id": "deepseek",
+    "provider": "DeepSeek",
+    "plan": "api",
+    "endpoint": "https://api.deepseek.com/anthropic",
+    "auth": "bearer",
+    "source": "https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/"
+  },
+  {
+    "id": "qwen-api",
+    "provider": "Alibaba Model Studio",
+    "plan": "api",
+    "auth": "bearer",
+    "source": "https://www.alibabacloud.com/help/en/model-studio/base-url",
+    "endpoint": "https://dashscope.aliyuncs.com/apps/anthropic"
+  },
+  {
+    "id": "qwen-plan",
+    "provider": "Alibaba Model Studio",
+    "plan": "coding",
+    "endpoint": "https://coding.dashscope.aliyuncs.com/apps/anthropic",
+    "auth": "bearer",
+    "source": "https://www.alibabacloud.com/help/zh/model-studio/coding-plan-faq"
+  },
+  {
+    "id": "qwen-global",
+    "provider": "Alibaba Model Studio",
+    "plan": "coding",
+    "endpoint": "https://coding-intl.dashscope.aliyuncs.com/apps/anthropic",
+    "auth": "bearer",
+    "source": "https://www.alibabacloud.com/help/en/model-studio/coding-plan-faq"
+  },
+  {
+    "id": "qwen-token-sg",
+    "provider": "Alibaba Model Studio",
+    "plan": "token",
+    "endpoint": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic",
+    "auth": "bearer",
+    "source": "https://www.alibabacloud.com/help/en/model-studio/base-url"
+  },
+  {
+    "id": "ark-api",
+    "provider": "Volcengine Ark",
+    "plan": "api",
+    "endpoint": "https://ark.cn-beijing.volces.com/api/compatible",
+    "auth": "bearer",
+    "source": "https://docs.volcengine.com/docs/ark/ai-tools-claude-code?lang=zh"
+  },
+  {
+    "id": "ark-coding",
+    "provider": "Volcengine Ark",
+    "plan": "coding",
+    "endpoint": "https://ark.cn-beijing.volces.com/api/coding",
+    "auth": "bearer",
+    "source": "https://docs.volcengine.com/docs/ark/coding-plan-personal-ai-claude-code?lang=zh"
+  },
+  {
+    "id": "ark-coding-team",
+    "provider": "Volcengine Ark",
+    "plan": "coding-team",
+    "endpoint": "https://ark.cn-beijing.volces.com/api/coding",
+    "auth": "bearer",
+    "source": "https://docs.volcengine.com/docs/ark/coding-plan-enterprise-ai-claude-code?lang=zh"
+  },
+  {
+    "id": "ark-agent",
+    "provider": "Volcengine Ark",
+    "plan": "agent",
+    "endpoint": "https://ark.cn-beijing.volces.com/api/plan",
+    "auth": "bearer",
+    "source": "https://docs.volcengine.com/docs/ark/agent-plan-personal-claude-code?lang=zh"
+  },
+  {
+    "id": "ark-agent-team",
+    "provider": "Volcengine Ark",
+    "plan": "agent-team",
+    "endpoint": "https://ark.cn-beijing.volces.com/api/plan",
+    "auth": "bearer",
+    "source": "https://docs.volcengine.com/docs/ark/agent-plan-enterprise-claude-code?lang=zh"
+  },
+  {
+    "id": "openrouter",
+    "provider": "OpenRouter",
+    "plan": "api",
+    "endpoint": "https://openrouter.ai/api",
+    "auth": "bearer",
+    "source": "https://openrouter.ai/docs/guides/coding-agents/claude-code-integration"
+  },
+  {
+    "id": "custom",
+    "provider": "Custom",
+    "plan": "custom",
+    "auth": "bearer"
+  },
+  {
+    "id": "mimo-plan",
+    "provider": "Xiaomi MiMo",
+    "plan": "token",
+    "auth": "bearer",
+    "source": "https://mimo.mi.com/docs/en-US/quick-start/faq/api-integration"
+  },
+  {
+    "id": "glm-cn-api",
+    "provider": "GLM BigModel",
+    "plan": "api",
+    "endpoint": "https://open.bigmodel.cn/api/anthropic",
+    "auth": "bearer",
+    "source": "https://zcode.z.ai/cn/docs/configuration"
+  },
+  {
+    "id": "glm-global-api",
+    "provider": "Z.ai",
+    "plan": "api",
+    "endpoint": "https://api.z.ai/api/anthropic",
+    "auth": "bearer",
+    "source": "https://docs.z.ai/devpack/tool/claude"
+  },
+  {
+    "id": "minimax-cn-api",
+    "provider": "MiniMax",
+    "plan": "api",
+    "auth": "bearer",
+    "source": "https://platform.minimax.cn/docs/m-plan/claude-code",
+    "endpoint": "https://api.minimax.cn/anthropic"
+  },
+  {
+    "id": "minimax-global-api",
+    "provider": "MiniMax",
+    "plan": "api",
+    "endpoint": "https://api.minimax.io/anthropic",
+    "auth": "bearer",
+    "source": "https://platform.minimax.io/docs/m-plan/claude-code"
+  },
+  {
+    "id": "qwen-api-sg",
+    "provider": "Alibaba Model Studio",
+    "plan": "api",
+    "auth": "bearer",
+    "source": "https://www.alibabacloud.com/help/en/model-studio/base-url",
+    "endpoint": "https://dashscope-intl.aliyuncs.com/apps/anthropic"
+  }
+]
