@@ -1,16 +1,24 @@
-# MDLGo — Model Go
+<h1 align="center">MDLGo — Model Go</h1>
 
-**Switch Freely. Stay Secure.**
+<p align="center"><strong>Switch Freely. Stay Secure.</strong><br>
+Your Models. Your Keys. Your Control.</p>
 
-Your Models. Your Keys. Your Control.
+<p align="center">
+  <a href="https://github.com/yu-min/mdlgo/releases/tag/v0.1.0-beta.1"><img alt="Pre-release v0.1.0-beta.1" src="https://img.shields.io/badge/prerelease-v0.1.0--beta.1-d4a72c?style=flat"></a>
+  <a href="LICENSE"><img alt="Apache License 2.0" src="https://img.shields.io/badge/license-Apache--2.0-007ec6?style=flat"></a>
+  <a href="go.mod"><img alt="Go 1.27.5" src="https://img.shields.io/badge/Go-1.27.5-00ADD8?style=flat&amp;logo=go&amp;logoColor=white"></a>
+  <a href="https://github.com/yu-min/mdlgo/releases/tag/v0.1.0-beta.1"><img alt="macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-64748b?style=flat"></a>
+  <a href="SECURITY.md"><img alt="Zero Proxy" src="https://img.shields.io/badge/proxy-none-16803c?style=flat"></a>
+  <a href="SECURITY.md"><img alt="Zero Telemetry" src="https://img.shields.io/badge/telemetry-none-16803c?style=flat"></a>
+</p>
 
-Go · Zero Proxy · Zero Telemetry · Apache 2.0
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-[English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
-
-**Version 0.1.0-beta.1 · First public Beta (pre-release)**
-
-[Download Beta.1](https://github.com/yu-min/mdlgo/releases/tag/v0.1.0-beta.1) · [Quick start](#quick-start) · [Release verification](docs/RELEASE-PROVENANCE.md)
+<p align="center">
+  <a href="https://github.com/yu-min/mdlgo/releases/tag/v0.1.0-beta.1">Download Beta.1</a> · <a href="#quick-start">Quick start</a> · <a href="docs/RELEASE-PROVENANCE.md">Release verification</a>
+</p>
 
 MDLGo is a lightweight, security-oriented Go CLI for selecting AI model providers and models before launching Claude Code. It manages provider plans, model settings, encrypted API credentials and public model lifecycle notifications. Claude Code connects directly to the selected provider; MDLGo does not proxy inference traffic or inspect conversations.
 
