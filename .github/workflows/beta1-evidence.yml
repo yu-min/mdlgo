@@ -2,7 +2,7 @@ name: Beta.1 Linux acceptance evidence
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'test/beta2-coverage']
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.5'
@@ -68,6 +69,36 @@ jobs:
       - name: Unit tests
         if: ${{ !cancelled() }}
         run: go test -count=1 -v ./...
+      - name: WP-B coverage evidence and no-regression gate
+        if: ${{ !cancelled() && github.ref == 'refs/heads/test/beta2-coverage' }}
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mdlgo-wpb-coverage"
+          mkdir -p "$root/base" "$root/report" "$root/home-before" "$root/home-after"
+          git archive 37fcfd7f1ac70cf33cf7a8cef39199b956c954e2 | tar -x -C "$root/base"
+          export GOCACHE="$(go env GOCACHE)"
+          export GOTELEMETRY=off MDLGO_NO_UPDATE_CHECK=1 MDLGO_NO_MODEL_CHECK=1
+          (
+            cd "$root/base"
+            HOME="$root/home-before" go test -list '^(Test|Fuzz|Benchmark)' . > "$root/report/before.list"
+            HOME="$root/home-before" go test -count=1 -covermode=set -coverprofile="$root/report/before.cover" ./...
+          )
+          HOME="$root/home-after" go test -list '^(Test|Fuzz|Benchmark)' . > "$root/report/after.list"
+          HOME="$root/home-after" go test -count=1 -covermode=set -coverprofile="$root/report/after.cover" ./...
+          go tool cover -func="$root/report/after.cover" > "$root/report/functions.txt"
+          go tool cover -html="$root/report/after.cover" -o "$root/report/coverage.html"
+          python3 tools/coverage_compare.py "$root/report"
+      - name: Retain public-source-only coverage report
+        if: ${{ !cancelled() && github.ref == 'refs/heads/test/beta2-coverage' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mdlgo-wpb-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mdlgo-wpb-coverage/report/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Race detector
         if: ${{ !cancelled() }}
         run: go test -race -count=1 ./...

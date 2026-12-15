@@ -2,7 +2,7 @@ name: Beta.1 native ARM64 acceptance
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'test/beta2-coverage']
   workflow_dispatch:
 
 permissions:

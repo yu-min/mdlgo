@@ -2,7 +2,7 @@ name: Beta.1 security hardening
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'test/beta2-coverage']
   workflow_dispatch:
 
 permissions:
@@ -139,14 +139,14 @@ jobs:
           exit "$result"
       - name: Bounded offline fuzz campaigns
         if: ${{ !cancelled() }}
-        timeout-minutes: 4
+        timeout-minutes: 6
         shell: bash
         run: |
           set -euo pipefail
           result=0
           for target in FuzzUniqueJSON FuzzEndpointPolicy FuzzPublicMetadataPolicy FuzzAnthropicStatusParser; do
             printf '\n=== %s ===\n' "$target"
-            go test -run '^$' -fuzz "^$target$" -fuzztime=15s -parallel=2 . || result=1
+            go test -run '^$' -fuzz "^$target$" -fuzztime=30s -parallel=2 . || result=1
           done
           exit "$result"
       - name: Isolated CLI security regression
