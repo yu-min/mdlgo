@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability reporting
+    url: https://github.com/yu-min/mdlgo/blob/main/SECURITY.md
+    about: Report security issues privately; do not disclose vulnerabilities or credentials in public issues.

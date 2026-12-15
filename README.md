@@ -8,15 +8,17 @@ Go · Zero Proxy · Zero Telemetry · Apache 2.0
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
 
-**Version 0.1.0-beta.1 · Release candidate (not published)**
+**Version 0.1.0-beta.1 · First public Beta (pre-release)**
+
+[Download Beta.1](https://github.com/yu-min/mdlgo/releases/tag/v0.1.0-beta.1) · [Quick start](#quick-start) · [Release verification](docs/RELEASE-PROVENANCE.md)
 
 MDLGo is a lightweight, security-oriented Go CLI for selecting AI model providers and models before launching Claude Code. It manages provider plans, model settings, encrypted API credentials and public model lifecycle notifications. Claude Code connects directly to the selected provider; MDLGo does not proxy inference traffic or inspect conversations.
 
-> **First public Beta candidate.** Intended for controlled evaluation, not production certification. Provider-account entitlement, actual model inference and native macOS AMD64 execution are not verified. See [validation](docs/VALIDATION.md).
+> **First public Beta.** Intended for controlled evaluation, not production certification. Provider-account entitlement, actual model inference and native macOS AMD64 execution are not verified. See [validation](docs/VALIDATION.md).
 
 ## Features
 
-- Short launch commands, numbered selection menus, per-profile aliases and Bash/Zsh completion (Zsh not runtime-tested).
+- Short launch commands, numbered selection menus, per-profile aliases and Bash/Zsh completion (native macOS Zsh callback tested).
 - Embedded provider presets, separated by region and billing plan: Anthropic, GLM/Z.ai, MiniMax, Kimi, Xiaomi MiMo, Volcengine Ark, DeepSeek, Qwen, OpenRouter and custom endpoints. Model eligibility depends on the actual account and plan.
 - Argon2id (64 MiB, 3 passes, 4 lanes) and AES-256-GCM for new saved credentials, authenticated binding to profile/provider/plan/endpoint/auth type, per-credential passphrases and optional ephemeral keys.
 - Separate provider, model policy, catalog and lifecycle-source registries. Public observations never automatically modify credentials, endpoints, models or billing plans.
@@ -27,7 +29,34 @@ MDLGo is a lightweight, security-oriented Go CLI for selecting AI model provider
 
 Claude Code must be installed separately. Target platforms: Linux and macOS, AMD64 and ARM64. Linux AMD64/ARM64 and macOS ARM64 have native CI evidence; macOS AMD64 is cross-compiled only. Use a non-root account.
 
-Build from the source checkout with a supported, patched Go toolchain. Standard upstream vendoring permits offline builds; review dependency and toolchain compatibility before use.
+### Install the published binaries (recommended)
+
+Download the [four-platform bundle](https://github.com/yu-min/mdlgo/releases/download/v0.1.0-beta.1/mdlgo-0.1.0-beta.1-candidate.tar.gz) and [SHA-256 checksum](https://github.com/yu-min/mdlgo/releases/download/v0.1.0-beta.1/mdlgo-0.1.0-beta.1-candidate.tar.gz.sha256) from the official release. Verify the outer archive before extracting it:
+
+```sh
+# Run in the directory containing BOTH downloaded release files.
+if command -v sha256sum >/dev/null 2>&1; then
+  sha256sum -c mdlgo-0.1.0-beta.1-candidate.tar.gz.sha256
+else
+  shasum -a 256 -c mdlgo-0.1.0-beta.1-candidate.tar.gz.sha256
+fi
+```
+
+Proceed only if verification succeeds. The installer checks the per-platform binary hash, rejects root and existing commands, and installs in `~/.local/bin`:
+
+```sh
+tar -xzf mdlgo-0.1.0-beta.1-candidate.tar.gz
+cd mdlgo-beta1-bundle
+sh install.sh
+export PATH="$HOME/.local/bin:$PATH"
+mdlgo version
+```
+
+Expected version: `0.1.0-beta.1`. SHA-256 verifies integrity, not publisher identity; see [release provenance](docs/RELEASE-PROVENANCE.md). Do not install if the archive or manifest does not match.
+
+### Build from source (optional)
+
+Build from the source checkout with the reviewed Go 1.27.5 toolchain. Standard upstream vendoring permits offline builds; review dependency and toolchain compatibility before use.
 
 ```sh
 go version
@@ -45,7 +74,7 @@ export PATH="$HOME/.local/bin:$PATH"
 mdlgo version
 ```
 
-For a separately supplied development binary bundle, unpack it and run `sh install.sh` inside the bundle. The installer detects the OS and CPU architecture (`sh install.sh --print-target` displays the target), checks SHA-256, refuses root and existing commands, and installs to `~/.local/bin`. The checksum is not a publisher signature. `install.sh` alone in the source checkout is not a binary bundle installer.
+For the published binary bundle, follow the archive verification steps above and run `sh install.sh` inside the bundle. The installer detects the OS and CPU architecture (`sh install.sh --print-target` displays the target), checks SHA-256, refuses root and existing commands, and installs to `~/.local/bin`. The checksum is not a publisher signature. `install.sh` alone in the source checkout is not a binary bundle installer.
 
 For explicit replacement use `sh install.sh --upgrade CURRENT_SHA256` with a verified new bundle. To roll back, run `sh install.sh --rollback CURRENT_SHA256` from the previous verified bundle; its manifest must match the archived executable. `sh install.sh --uninstall CURRENT_SHA256` removes only the executable; configuration, Vault and the archived binary remain. Verify release manifests through a trusted channel. Operations are serialized; same-user adversarial filesystem races are not a security boundary.
 
@@ -213,7 +242,7 @@ make sbom
 make release-gate RELEASE_DIR=/path/to/binaries
 ```
 
-Development acceptance: Linux AMD64/ARM64 and macOS ARM64 native execution, Zsh callback, real Claude executable version check, dynamic context CLI E2E and signed catalog/installer E2E have passed on development commits. These are not live provider inference or release certification. The final candidate must pass the complete CI again; macOS AMD64 native and macOS real Claude integration remain unverified.
+Beta.1's binary build commit passed all four CI workflows: Linux AMD64/ARM64, native macOS ARM64, Zsh callback, offline real Claude executable check, dynamic context CLI E2E, signed catalog/installer regression, 39/39 public sources and source/four-binary vulnerability scans. See [acceptance evidence](docs/BETA1-ACCEPTANCE.md) and [release provenance](docs/RELEASE-PROVENANCE.md). Live provider inference, native Intel Mac execution and actual macOS Claude integration remain unverified.
 
 See [validation](docs/VALIDATION.md), [source validation](docs/SOURCE-VALIDATION.md), [crypto provenance](docs/CRYPTO-PROVENANCE.md), [license compliance](docs/LICENSE-COMPLIANCE.md), [SBOMs](sbom/), and the [extended Traditional Chinese guide](docs/USER-GUIDE.zh-TW.md).
 
@@ -221,7 +250,7 @@ See [validation](docs/VALIDATION.md), [source validation](docs/SOURCE-VALIDATION
 
 MDLGo first-party code and documentation in this snapshot are licensed under [Apache License 2.0](LICENSE). See [NOTICE](NOTICE). Third-party components retain their own BSD-3-Clause licenses and applicable patent notices. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [licenses/](licenses/). MDLGo is independent and not affiliated with Anthropic or the listed model providers.
 
-Report security issues privately to the repository owner. Never attach real API keys, passphrases, vault files, session content or private project data.
+See [Contributing](CONTRIBUTING.md) and [Security policy](SECURITY.md). Report security issues privately to the repository owner. Never attach real API keys, passphrases, vault files, session content or private project data.
 
 [Release notes / 發布說明 / 发布说明](docs/RELEASE-NOTES.md)
 

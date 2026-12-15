@@ -2,11 +2,11 @@
 
 **0.1.0-beta.1 | CLI-only | Zero-proxy | Go**
 
-此為可執行的開發預覽版，不是已完成安全審計或正式商用驗收的產品。Linux amd64 已實測；Linux arm64 及 macOS 如成功交叉編譯，仍未實機驗證。Claude Code 必須另行安裝。本工具無常駐服務、無網路監聽埠、無遙測、不自動安裝更新，所有預設模板內建。啟動前預設檢查 Claude Code 公開 npm 發布資訊（可關閉）；MDLGo 不發出任何模型推理或帳號 API 請求；Claude Code 直接連線到所選供應商。
+此為已發布的公開 Beta 測試版，不是已完成獨立安全審計或正式商用驗收的產品。Linux AMD64/ARM64 及 macOS ARM64 已通過原生 CI；macOS AMD64 僅交叉編譯。Claude Code 必須另行安裝。本工具無常駐服務、無網路監聽埠、無遙測、不自動安裝更新，所有預設模板內建。啟動前預設檢查 Claude Code 公開 npm 發布資訊（可關閉）；MDLGo 不發出任何模型推理或帳號 API 請求；Claude Code 直接連線到所選供應商。
 
-## 安裝（Linux）
+## 安裝（Linux／macOS）
 
-解壓完整執行檔套件後，直接執行：
+從[正式發布頁](https://github.com/yu-min/mdlgo/releases/tag/v0.1.0-beta.1)下載執行檔套件及 SHA-256 校驗檔，依照[三語 README 安裝指引](../README.zh-TW.md)先驗證外層套件，確認成功後解壓，於套件目錄執行：
 
 ```bash
 sh install.sh --print-target  # 僅顯示偵測結果（選用）
@@ -179,7 +179,7 @@ export MDLGO_NO_MODEL_CHECK=1            # 停用啟動時的生命週期檢查�
 
 首次成功檢查建立基線；火山個人 Coding Plan 與 Kimi Code 有內建基線，首查可辨識差異。其他來源首次不把全量歷史模型當作新上線，若有已知未來退役日期可通知。模型列表的大幅縮減（超過一半）會拒絕推斷並保留舊觀察。公告表格需有明確模型/下線/替代欄位及日期；跨列合併等未辨識欄位可能漏報。若網站只提供 JavaScript 渲染或要求登入/重新導向，可能無法解析；提示來源失敗而非宣布模型下線。文件變更通知也可能是非模型更新。歷史只保留最新 100 筆/來源。模型資料只作通知，不改寫 preset、alias、profile、端點、認證、計費或 Vault。手動選擇前仍需核對套餐、模型支援及真實 API。
 
-網路請求固定內建官方來源、HTTPS、每個來源 2 秒 timeout、4 MiB 回應上限，不帶憑證、Prompt、項目資訊、模型選擇或 Cookie，不跟隨 redirect，不沿用代理環境。來源可看到普通網路元資料及查詢頁面。純 Go、無常駐服務或推送通道。真實網站 HTTP HTML 解析尚未實機驗證；本版使用依官方公開表格結構設計的合成測試 fixture 及本地 TLS server。
+網路請求固定內建官方來源、HTTPS、每個來源 2 秒 timeout、4 MiB 回應上限，不帶憑證、Prompt、項目資訊、模型選擇或 Cookie，不跟隨 redirect，不沿用代理環境。來源可看到普通網路元資料及查詢頁面。純 Go、無常駐服務或推送通道。Beta.1 公開來源驗收 39/39 通過；另有合成 fixture 及本地 TLS server 回歸測試。來源內容仍可能改變。
 
 ## 來源驗收、配置檢查、分級提醒與 Vault 升級
 
@@ -238,9 +238,9 @@ compinit
 source <(mdlgo completion zsh)
 ```
 
-補全指令、已配置 Profile、模型及 alias（依當前指令、Profile 和本地 Catalog）。只使用內建資料及唯讀 Profile 資料，無網路、無憑證讀取、無目錄建立、無鎖。程式不會自行修改 `.bashrc` 或 `.zshrc`；需要永久啟用可自行將上述指令加入啟動檔。完整模型 ID 含特殊字元時建議使用 alias；Bash callback 已實測，Zsh script 尚未在真正 Zsh 環境執行。
+補全指令、已配置 Profile、模型及 alias（依當前指令、Profile 和本地 Catalog）。只使用內建資料及唯讀 Profile 資料，無網路、無憑證讀取、無目錄建立、無鎖。程式不會自行修改 `.bashrc` 或 `.zshrc`；需要永久啟用可自行將上述指令加入啟動檔。完整模型 ID 含特殊字元時建議使用 alias；Bash callback 及原生 macOS Zsh callback 均已通過驗收。
 
-Alpha.9 仍為開發預覽版。實際 Go 1.23.2、x/crypto v0.41.0 維持不變，直接來源驗收 0/34，正式發布門禁拒絕放行。Go 1.27.5 是 2026-12-08 的安全修補版本（https://go.dev/doc/devel/release），建議在受支援且完成審核的建置環境升級；本次 DNS 無法取得下載。不要把公開文件核對、模擬 CLI 測試與實際服務驗收混為一談。
+Beta.1 使用已審核的 Go 1.27.5、標準 x/crypto v0.61.0 及 x/sys v0.51.0。四組 CI 及 39/39 公開來源驗收已通過，正式發布仍定位為 Pre-release。不要把公開來源解析、離線 CLI 測試與真實供應商帳號推論混為一談。詳見 [發布來源驗證](RELEASE-PROVENANCE.md)。
 
 ## Alpha.10 模型規格
 `mdlgo models PRESET`、`mdlgo pick`、`mdlgo show PROFILE`、`mdlgo providers PRESET`、`mdlgo models verify PROFILE [MODEL]` 顯示內建／已確認的規格資料；未知值不視為零，不代表帳號權益。獨立簽章規格僅能手動、離線更新既有模型的顯示資料，詳見 SIGNED-CATALOG.md。

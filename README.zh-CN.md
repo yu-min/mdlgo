@@ -8,11 +8,13 @@ Go · Zero Proxy · Zero Telemetry · Apache 2.0
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
 
-**版本 0.1.0-beta.1 · 发布候选版（尚未发布）**
+**版本 0.1.0-beta.1 · 首个公开 Beta 测试版**
+
+[下载 Beta.1](https://github.com/yu-min/mdlgo/releases/tag/v0.1.0-beta.1) · [快速开始](#快速开始) · [发布来源验证](docs/RELEASE-PROVENANCE.md)
 
 MDLGo 是使用 Go 开发的轻量、安全导向 CLI，在启动 Claude Code 前选择 AI 模型供应商与模型，管理套餐、模型配置、加密 API 凭证及公开模型生命周期通知。Claude Code 直接连接所选供应商；MDLGo 不代理推理流量，也不检查会话内容。
 
-> **首个公开 Beta 候选版。** 适用于受控测试，并非生产环境认证。实际账号资格、模型推理及 macOS AMD64 原生运行尚未验证。详见[验收](docs/VALIDATION.md)。
+> **首个公开 Beta 测试版。** 适用于受控测试，并非生产环境认证。实际账号资格、模型推理及 macOS AMD64 原生运行尚未验证。详见[验收](docs/VALIDATION.md)。
 
 ## 主要功能
 
@@ -25,9 +27,36 @@ MDLGo 是使用 Go 开发的轻量、安全导向 CLI，在启动 Claude Code �
 
 ## 环境与安装
 
-Claude Code 需要单独安装。目标平台为 Linux/macOS AMD64、ARM64；开发环境仅实际运行了 Linux AMD64，其他平台为交叉编译。请使用非 root 账号。
+Claude Code 需要单独安装。目标平台为 Linux/macOS AMD64、ARM64；Linux AMD64/ARM64 与 macOS ARM64 已通过原生 CI 验收；macOS AMD64 仅交叉编译。请使用非 root 账号。
 
-从源代码构建时，请使用受支持且已修补的 Go 工具链。标准上游 vendor 支持离线构建；使用前仍需审查依赖和工具链兼容性。
+### 安装已发布的可执行文件（推荐）
+
+从正式 Release 下载[四平台安装包](https://github.com/yu-min/mdlgo/releases/download/v0.1.0-beta.1/mdlgo-0.1.0-beta.1-candidate.tar.gz)和 [SHA-256 校验文件](https://github.com/yu-min/mdlgo/releases/download/v0.1.0-beta.1/mdlgo-0.1.0-beta.1-candidate.tar.gz.sha256)，先在两个文件所在目录验证外层安装包：
+
+```sh
+# 在两个下载文件所在目录执行
+if command -v sha256sum >/dev/null 2>&1; then
+  sha256sum -c mdlgo-0.1.0-beta.1-candidate.tar.gz.sha256
+else
+  shasum -a 256 -c mdlgo-0.1.0-beta.1-candidate.tar.gz.sha256
+fi
+```
+
+仅在校验成功后解压和安装。安装器验证平台可执行文件哈希，拒绝 root 或已有同名命令，安装到 `~/.local/bin`：
+
+```sh
+tar -xzf mdlgo-0.1.0-beta.1-candidate.tar.gz
+cd mdlgo-beta1-bundle
+sh install.sh
+export PATH="$HOME/.local/bin:$PATH"
+mdlgo version
+```
+
+预期版本为 `0.1.0-beta.1`。SHA-256 验证完整性，不代表发布者签名；详见[发布来源验证](docs/RELEASE-PROVENANCE.md)。校验失败时请勿安装。
+
+### 从源代码构建（可选）
+
+从源代码构建时，请使用已审核的 Go 1.27.5 工具链。标准上游 vendor 支持离线构建；使用前仍需审查依赖和工具链兼容性。
 
 ```sh
 go version
@@ -44,7 +73,7 @@ export PATH="$HOME/.local/bin:$PATH"
 mdlgo version
 ```
 
-如果另有开发版可执行文件包，请解压后在包内运行 `sh install.sh`。安装器自动识别操作系统和 CPU（`sh install.sh --print-target` 可显示目标）、验证 SHA-256，拒绝 root 及同名命令，并安装到 `~/.local/bin`。SHA-256 不是发布者签名；源码中的 `install.sh` 不能单独替代完整二进制包。
+正式可执行文件包通过上述外层校验后，请在解压目录内运行 `sh install.sh`。安装器自动识别操作系统和 CPU（`sh install.sh --print-target` 可显示目标）、验证 SHA-256，拒绝 root 及同名命令，并安装到 `~/.local/bin`。SHA-256 不是发布者签名；源码中的 `install.sh` 不能单独替代完整二进制包。
 
 安全升级使用经可信渠道验证的新包执行 `sh install.sh --upgrade CURRENT_SHA256`。回滚须从先前已验证的包执行 `sh install.sh --rollback CURRENT_SHA256`，其清单须匹配备份文件。`sh install.sh --uninstall CURRENT_SHA256` 仅移除可执行文件，保留配置、Vault 和备份。操作具有互斥锁，但不保证抵御同一用户权限下的恶意文件竞态。
 
@@ -212,7 +241,7 @@ make sbom
 make release-gate RELEASE_DIR=/path/to/binaries
 ```
 
-开发版验收：Linux AMD64/ARM64、macOS ARM64 原生执行、Zsh 补全、真实 Claude 可执行文件版本检查、动态 Context CLI E2E、签名目录及安装器 E2E 均已有开发版本通过记录。这不代表真实供应商推理或正式发布认证。最终候选版本仍须通过完整 CI；macOS AMD64 原生及 macOS 真实 Claude 集成尚未验证。
+Beta.1 的二进制构建 Commit 已通过四组 CI：Linux AMD64/ARM64、macOS ARM64 原生运行、Zsh 补全、离线真实 Claude 可执行文件检查、动态 Context CLI E2E、签名目录与安装器回归、39/39 公开来源及源代码与四个二进制文件的已知漏洞扫描。详见[验收证据](docs/BETA1-ACCEPTANCE.md)和[发布来源验证](docs/RELEASE-PROVENANCE.md)。真实供应商推理、Intel Mac 原生运行及 macOS 真实 Claude 集成尚未验证。
 
 参阅 [验收报告](docs/VALIDATION.md)、[来源验收](docs/SOURCE-VALIDATION.md)、[密码学来源](docs/CRYPTO-PROVENANCE.md)、[授权合规](docs/LICENSE-COMPLIANCE.md)、[SBOM](sbom/) 及 [繁体中文详细操作手册](docs/USER-GUIDE.zh-TW.md)。
 
@@ -220,7 +249,7 @@ make release-gate RELEASE_DIR=/path/to/binaries
 
 本快照的 MDLGo 自研代码及文档采用 [Apache License 2.0](LICENSE) 授权，详见 [NOTICE](NOTICE)。第三方组件保留各自 BSD-3-Clause 许可证及适用专利声明，参见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [licenses/](licenses/)。MDLGo 为独立项目，与 Anthropic 或所列模型供应商无隶属关系。
 
-安全问题请私下联系 Repository 所有者，切勿附上真实 API Key、解锁口令、Vault 文件、会话内容或私有项目数据。
+欢迎参阅[贡献指南](CONTRIBUTING.md)及[安全政策](SECURITY.md)。安全问题请私下联系 Repository 所有者，切勿附上真实 API Key、解锁口令、Vault 文件、会话内容或私有项目数据。
 
 [Release notes / 發布說明 / 发布说明](docs/RELEASE-NOTES.md)
 
