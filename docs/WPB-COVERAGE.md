@@ -15,3 +15,10 @@ Iteration 1 evidence (commit 9b9b2aee8a5b5def1ed5f00fe0934ad4ccbb1c8f): 124 test
 
 繁體中文：第二輪修正格式，深化 CLI、鎖、目錄、啟動前置檢查及本地模型證據。單元與離線整合覆蓋率分開統計；不變更產品邏輯。
 简体中文：第二轮修正格式，深化 CLI、锁、目录、启动前置检查及本地模型证据。单元与离线集成覆盖率分别统计；不改变产品逻辑。
+
+## Iteration 3: targeted critical boundaries
+
+Iteration 2 coverage evidence (commit 8d006cb89c59708ffec0fd8232c82101e2bcc626, run 49587113233): 129 discovered tests, 2845/3719 unit statements (76.50%), 2975/3719 combined (79.99%), zero lost baseline blocks. 18/31 named critical functions meet 90%. The 75% unit floor now fails closed. Add authenticated-invalid vault plaintext, local TLS fixture using a constrained test-only dialer, archive rejection, CI-isolated filesystem and settings error cases, and Context mode/compact edge cases. Preserve the original cryptographic and filesystem implementation. Error returns from fixed-size AES/GCM constructors, entropy failures and filesystem race/I/O faults may be unreachable in deterministic functional tests; report them explicitly rather than weakening code or manufacturing coverage. Per-function 90% remains an objective, not a claim. Final CI pending.
+
+繁體中文：第二輪整體單元覆蓋率 76.50%，聯合覆蓋率 79.99%，31 個關鍵函式中 18 個達 90%；第三輪補強可重現的安全失敗路徑，維持嚴格門禁。
+简体中文：第二轮整体单元覆盖率 76.50%，联合覆盖率 79.99%，31 个关键函数中 18 个达 90%；第三轮补强可重现的安全失败路径，维持严格门禁。

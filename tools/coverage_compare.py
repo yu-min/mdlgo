@@ -82,7 +82,10 @@ def main():
     print(json.dumps(report, indent=2))
     if a - b or lost or new_count <= old_count:
         raise SystemExit("coverage regression or no improvement")
+    if not report["overall_target_met"]:
+        raise SystemExit("overall 75% unit statement coverage floor not met")
     print("PASS: original tests and covered blocks retained; statement coverage improved")
+    print("PASS: overall unit coverage floor 75% met")
 
 
 if __name__ == "__main__":

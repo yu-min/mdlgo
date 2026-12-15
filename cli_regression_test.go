@@ -161,7 +161,11 @@ func TestCIDispatchProfileLifecycle(t *testing.T) {
 	if got, err := a.current(); err != nil || got != p.ID {
 		t.Fatal(got, err)
 	}
-	if err := writeJSON(a.keyPath(p.ID), Record{Version: 2}); err != nil {
+	record, err := seal(p, []byte("synthetic passphrase"), []byte("synthetic credential"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := writeJSON(a.keyPath(p.ID), record); err != nil {
 		t.Fatal(err)
 	}
 	before, err := os.ReadFile(a.keyPath(p.ID))
