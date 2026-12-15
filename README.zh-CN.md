@@ -1,5 +1,11 @@
 # MDLGo — Model Go
 
+**Switch Freely. Stay Secure.**
+
+Your Models. Your Keys. Your Control.
+
+Go · Zero Proxy · Zero Telemetry · Apache 2.0
+
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
 
 **版本 0.1.0-beta.1 · 发布候选版（尚未发布）**
